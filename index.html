@@ -163,7 +163,7 @@
 <main>
   <div id="dueBanner" style="display:none" class="banner">
     <div class="claw" style="width:30px;height:24px;"><svg viewBox="0 0 46 34"><g stroke="#b7ff39" stroke-width="7" stroke-linecap="round"><line x1="4" y1="4" x2="16" y2="30"/><line x1="17" y1="4" x2="29" y2="30"/><line x1="30" y1="4" x2="42" y2="30"/></g></svg></div>
-    <div><b>Hoy es día de cobro (21)</b><p>Revisá el reporte del mes y cerrá cuentas con tus clientes.</p></div>
+    <div><b>Hoy es día de cobro (19)</b><p>Revisá el reporte del mes y cerrá cuentas con tus clientes.</p></div>
   </div>
 
   <!-- PROMOCIONES -->
@@ -399,26 +399,51 @@ function clientLastSale(clientId, type){
   const r = q(`SELECT * FROM sales WHERE client_id=? AND type=? ORDER BY date DESC, id DESC LIMIT 1`, [clientId, type]);
   return r.length? r[0] : null;
 }
+/* ---------------- Ciclo de facturación (corte día 19) ----------------
+   El ciclo "Julio 2026" va del 19 de junio al 18 de julio de 2026,
+   y cierra/se cobra el 19 de julio. Se identifica por el mes/año en que cierra. */
+function cycleRange(year, month){
+  let prevMonth = month - 1, prevYear = year;
+  if (prevMonth < 1){ prevMonth = 12; prevYear -= 1; }
+  const start = `${prevYear}-${String(prevMonth).padStart(2,'0')}-19`; // inclusive
+  const end   = `${year}-${String(month).padStart(2,'0')}-19`;         // exclusive (día de corte, arranca ciclo nuevo)
+  return { start, end };
+}
+function cycleLabel(year, month){
+  let prevMonth = month - 1, prevYear = year;
+  if (prevMonth < 1){ prevMonth = 12; prevYear -= 1; }
+  const shortMonths = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  return `19 ${shortMonths[prevMonth-1]} – 18 ${shortMonths[month-1]} (cierra 19 ${shortMonths[month-1]})`;
+}
+function currentCycle(){
+  const now = new Date();
+  let year = now.getFullYear(), month = now.getMonth()+1;
+  if (now.getDate() >= 19){
+    month += 1;
+    if (month > 12){ month = 1; year += 1; }
+  }
+  return { year, month };
+}
 function clientPromoCountThisMonth(clientId, year, month){
-  const ym = `${year}-${String(month).padStart(2,'0')}`;
-  const r = q(`SELECT COALESCE(SUM(quantity),0) as c FROM sales WHERE client_id=? AND type='promo' AND date LIKE ?`, [clientId, ym+'%']);
+  const { start, end } = cycleRange(year, month);
+  const r = q(`SELECT COALESCE(SUM(quantity),0) as c FROM sales WHERE client_id=? AND type='promo' AND date>=? AND date<?`, [clientId, start, end]);
   return r[0].c;
 }
 function monthlyReport(year, month){
-  const ym = `${year}-${String(month).padStart(2,'0')}`;
+  const { start, end } = cycleRange(year, month);
   const clients = getClients();
   const rows = clients.map(c => {
-    const promoTotal = q(`SELECT COALESCE(SUM(total),0) t FROM sales WHERE client_id=? AND type='promo' AND date LIKE ?`, [c.id, ym+'%'])[0].t;
-    const unitTotal = q(`SELECT COALESCE(SUM(total),0) t FROM sales WHERE client_id=? AND type='unit' AND date LIKE ?`, [c.id, ym+'%'])[0].t;
+    const promoTotal = q(`SELECT COALESCE(SUM(total),0) t FROM sales WHERE client_id=? AND type='promo' AND date>=? AND date<?`, [c.id, start, end])[0].t;
+    const unitTotal = q(`SELECT COALESCE(SUM(total),0) t FROM sales WHERE client_id=? AND type='unit' AND date>=? AND date<?`, [c.id, start, end])[0].t;
     return { id:c.id, name:c.name, promoTotal, unitTotal, total: promoTotal+unitTotal };
   }).filter(r => r.total > 0 || true); // keep all clients visible
   const grand = rows.reduce((a,r)=>({promo:a.promo+r.promoTotal, unit:a.unit+r.unitTotal, total:a.total+r.total}), {promo:0,unit:0,total:0});
   return { rows, grand };
 }
 function clientMonthlyDetail(clientId, year, month){
-  const ym = `${year}-${String(month).padStart(2,'0')}`;
+  const { start, end } = cycleRange(year, month);
   const client = q(`SELECT * FROM clients WHERE id=?`, [clientId])[0];
-  const sales = q(`SELECT * FROM sales WHERE client_id=? AND date LIKE ? ORDER BY date ASC, id ASC`, [clientId, ym+'%']);
+  const sales = q(`SELECT * FROM sales WHERE client_id=? AND date>=? AND date<? ORDER BY date ASC, id ASC`, [clientId, start, end]);
   const promoTotal = sales.filter(s=>s.type==='promo').reduce((a,s)=>a+s.total,0);
   const unitTotal = sales.filter(s=>s.type==='unit').reduce((a,s)=>a+s.total,0);
   return { client, sales, promoTotal, unitTotal, total: promoTotal+unitTotal };
@@ -431,7 +456,7 @@ function renderTopBadge(){
 }
 function renderDueBanner(){
   const day = new Date().getDate();
-  $("#dueBanner").style.display = (day === 21) ? "flex" : "none";
+  $("#dueBanner").style.display = (day === 19) ? "flex" : "none";
 }
 function renderTodayLabel(){
   const d = new Date();
@@ -463,16 +488,16 @@ function renderPromosView(){
   if (!clients.length){
     cl.innerHTML = `<div class="empty"><p>Creá un cliente en la pestaña "Clientes" para empezar a cobrar promociones.</p></div>`;
   } else {
-    const now = new Date();
     cl.innerHTML = clients.map(c => {
       const last = clientLastSale(c.id, 'promo');
-      const countMonth = clientPromoCountThisMonth(c.id, now.getFullYear(), now.getMonth()+1);
+      const cyc = currentCycle();
+      const countMonth = clientPromoCountThisMonth(c.id, cyc.year, cyc.month);
       return `
       <div class="client-row" data-client="${c.id}" data-charge="promo">
         <div>
           <div class="name">${escapeHtml(c.name)}</div>
           <div class="meta">
-            <span class="pill promo">${countMonth} este mes</span>
+            <span class="pill promo">${countMonth} este ciclo</span>
             ${last ? `Última: ${formatDate(last.date)} · ${money(last.total)}` : 'Sin compras de promo aún'}
           </div>
         </div>
@@ -518,8 +543,9 @@ function populateReportSelectors(){
     ms.innerHTML = MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
     const thisYear = new Date().getFullYear();
     ys.innerHTML = [thisYear-1, thisYear, thisYear+1].map(y=>`<option value="${y}">${y}</option>`).join("");
-    ms.value = new Date().getMonth()+1;
-    ys.value = thisYear;
+    const cyc = currentCycle();
+    ms.value = cyc.month;
+    ys.value = cyc.year;
   }
 }
 function renderReportView(){
@@ -528,11 +554,12 @@ function renderReportView(){
   const year = parseInt($("#reportYear").value);
   const { rows, grand } = monthlyReport(year, month);
   const content = $("#reportContent");
+  const cycleNote = `<div style="color:var(--ink-dim);font-size:12px;margin:-4px 0 12px 2px;">Ciclo: ${cycleLabel(year, month)}</div>`;
   if (!rows.length){
-    content.innerHTML = `<div class="empty"><p>Todavía no hay clientes para reportar.</p></div>`;
+    content.innerHTML = cycleNote + `<div class="empty"><p>Todavía no hay clientes para reportar.</p></div>`;
     return;
   }
-  content.innerHTML = `
+  content.innerHTML = cycleNote + `
     <div class="card" style="overflow-x:auto;">
       <table class="report">
         <thead><tr><th>Cliente</th><th style="text-align:right">Promos</th><th style="text-align:right">Unidades</th><th style="text-align:right">Total</th></tr></thead>
@@ -745,15 +772,15 @@ function openEditPhoneSheet(clientId){
 function openClientReportSheet(clientId){
   const client = q(`SELECT * FROM clients WHERE id=?`, [clientId])[0];
   if (!client) return;
-  const now = new Date();
 
   openSheet(`
     <h2>Reporte de ${escapeHtml(client.name)}</h2>
-    <div class="sub">Elegí el mes y compartilo directo por WhatsApp para cobrar</div>
+    <div class="sub">Ciclo de cobro: corte el día 19 de cada mes</div>
     <div class="row">
       <select id="crMonth"></select>
       <select id="crYear"></select>
     </div>
+    <div id="crCycleLabel" style="color:var(--ink-dim);font-size:12px;margin:-6px 0 12px 2px;"></div>
     ${!client.phone ? `
     <label class="field-label">WhatsApp del cliente (opcional, para enviar directo)</label>
     <input type="tel" id="crPhone" placeholder="Ej: 56912345678">
@@ -765,24 +792,26 @@ function openClientReportSheet(clientId){
 
   const ms = $("#crMonth"), ys = $("#crYear");
   ms.innerHTML = MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
-  const thisYear = now.getFullYear();
+  const thisYear = new Date().getFullYear();
   ys.innerHTML = [thisYear-1, thisYear, thisYear+1].map(y=>`<option value="${y}">${y}</option>`).join("");
-  ms.value = now.getMonth()+1;
-  ys.value = thisYear;
+  const cyc = currentCycle();
+  ms.value = cyc.month;
+  ys.value = cyc.year;
 
   function updatePreview(){
     const month = parseInt(ms.value), year = parseInt(ys.value);
     const detail = clientMonthlyDetail(clientId, year, month);
     const monthName = MONTHS[month-1];
+    $("#crCycleLabel").textContent = `Período: ${cycleLabel(year, month)}`;
     const lines = [
-      `*MONSTER* — Resumen de ${monthName} ${year}`,
+      `*MONSTER* — Resumen ciclo ${monthName} ${year}`,
       `Cliente: ${client.name}`,
       ``,
       ...detail.sales.map(s => {
         const tipo = s.type === 'promo' ? `Promo (${s.promo_label||''}) x${s.quantity}` : `Unidad x${s.quantity}`;
         return `${formatDate(s.date)}  ${tipo}  ${money(s.total)}`;
       }),
-      detail.sales.length ? `` : `(Sin cobros registrados este mes)`,
+      detail.sales.length ? `` : `(Sin cobros registrados este ciclo)`,
       `Promos: ${money(detail.promoTotal)}`,
       `Unidades: ${money(detail.unitTotal)}`,
       `*Total a pagar: ${money(detail.total)}*`
@@ -822,7 +851,7 @@ function buildClientReportPDF(clientId, year, month){
   doc.setFontSize(11);
   doc.setTextColor(154, 167, 154);
   doc.text(`Cobro individual — ${client.name}`, 40, 29);
-  doc.text(`${monthName} ${year}`, 40, 35);
+  doc.text(`Ciclo ${monthName} ${year} (${cycleLabel(year, month)})`, 40, 35);
 
   doc.setDrawColor(38, 46, 39);
   doc.setLineWidth(0.4);
@@ -1036,11 +1065,13 @@ $("#downloadPdfBtn").addEventListener("click", () => {
 
   doc.setFontSize(11);
   doc.setTextColor(154, 167, 154);
-  doc.text(`Reporte mensual — ${monthName} ${year}`, 40, 29);
+  doc.text(`Reporte de ciclo — ${monthName} ${year}`, 40, 29);
+  doc.setFontSize(9);
+  doc.text(cycleLabel(year, month), 40, 34.5);
 
   doc.setDrawColor(38, 46, 39);
   doc.setLineWidth(0.4);
-  doc.line(15, 34, 195, 34);
+  doc.line(15, 38, 195, 38);
 
   // ---- Resumen de totales (tarjetas) ----
   const cards = [
@@ -1050,19 +1081,19 @@ $("#downloadPdfBtn").addEventListener("click", () => {
   ];
   cards.forEach(({ label, value, x }) => {
     doc.setFillColor(20, 24, 21);
-    doc.roundedRect(x, 38, 60, 22, 3, 3, "F");
+    doc.roundedRect(x, 42, 60, 22, 3, 3, "F");
     doc.setFontSize(8);
     doc.setTextColor(154, 167, 154);
-    doc.text(label, x + 5, 46);
+    doc.text(label, x + 5, 50);
     doc.setFontSize(13);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(183, 255, 57);
-    doc.text(value, x + 5, 55);
+    doc.text(value, x + 5, 59);
   });
 
   // ---- Tabla por cliente ----
   doc.autoTable({
-    startY: 68,
+    startY: 72,
     head: [["Cliente", "Promociones", "Unidades", "Total"]],
     body: [
       ...rows.map(r => [r.name, money(r.promoTotal), money(r.unitTotal), money(r.total)]),
