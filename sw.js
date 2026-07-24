@@ -1,4 +1,4 @@
-const CACHE = "monster-vendedor-v7";
+const CACHE = "monster-vendedor-v8";
 const ASSETS = [
   "./index.html",
   "./manifest.json",
