@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#0b0e0c">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
+<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -268,6 +271,104 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
+/* ---------------- Backup en la nube (Firebase) ----------------
+   Además de guardar todo en IndexedDB (local, en el celular), la app
+   sube automáticamente una copia a Firestore cada vez que se guarda
+   algo. Si en algún momento se borra el almacenamiento local (borrado
+   de caché, reinstalación, limpieza del sistema, etc.), al abrir la
+   app de nuevo detecta que está vacía y restaura sola desde la nube. */
+const firebaseConfig = {
+  apiKey: "AIzaSyCtQWu2sAEWn-vcFjex-7QnKufq2crjQPg",
+  authDomain: "monster-ee6a3.firebaseapp.com",
+  projectId: "monster-ee6a3",
+  storageBucket: "monster-ee6a3.firebasestorage.app",
+  messagingSenderId: "416111864392",
+  appId: "1:416111864392:web:6a13695d91e997b37dc67d",
+  measurementId: "G-BRE2M1EVFS"
+};
+firebase.initializeApp(firebaseConfig);
+const fbAuth = firebase.auth();
+const fbDb = firebase.firestore();
+const CLOUD_DOC = fbDb.collection("backups").doc("main");
+
+let cloudAuthPromise = null;
+function ensureCloudAuth(){
+  if (cloudAuthPromise) return cloudAuthPromise;
+  cloudAuthPromise = new Promise((resolve) => {
+    const unsub = fbAuth.onAuthStateChanged((user) => {
+      if (user){ unsub(); resolve(true); }
+    });
+    fbAuth.signInAnonymously().catch((e) => {
+      console.warn("No se pudo autenticar con Firebase (backup en la nube desactivado por ahora):", e);
+      resolve(false);
+    });
+  });
+  return cloudAuthPromise;
+}
+
+function buildBackupObject(){
+  const clients   = q(`SELECT * FROM clients`);
+  const promos    = q(`SELECT * FROM promotions`);
+  const sales     = q(`SELECT * FROM sales`);
+  const settings  = q(`SELECT * FROM settings`);
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    clients, promotions: promos, sales, settings
+  };
+}
+
+async function cloudPush(){
+  try {
+    const ok = await ensureCloudAuth();
+    if (!ok) return;
+    await CLOUD_DOC.set(buildBackupObject());
+  } catch (e) {
+    // Sin internet u otro error: no rompemos la app, el respaldo local sigue funcionando.
+    console.warn("No se pudo subir el backup a la nube:", e);
+  }
+}
+
+async function cloudPull(){
+  try {
+    const ok = await ensureCloudAuth();
+    if (!ok) return null;
+    const snap = await CLOUD_DOC.get();
+    return snap.exists ? snap.data() : null;
+  } catch (e) {
+    console.warn("No se pudo descargar el backup de la nube:", e);
+    return null;
+  }
+}
+
+/* Restaura la base a partir de un objeto de backup (mismo formato que
+   exporta el botón "Exportar backup"). Se usa tanto para importar un
+   archivo a mano como para la restauración automática desde la nube. */
+function restoreFromBackupObject(backup){
+  if (!backup || !backup.clients || !backup.sales) return false;
+
+  run(`DELETE FROM sales`);
+  run(`DELETE FROM clients`);
+  run(`DELETE FROM promotions`);
+  run(`DELETE FROM settings`);
+
+  (backup.settings || []).forEach(s => {
+    run(`INSERT INTO settings (key, value) VALUES (?,?)`, [s.key, s.value]);
+  });
+  (backup.clients || []).forEach(c => {
+    run(`INSERT INTO clients (id, name, phone, created_at) VALUES (?,?,?,?)`, [c.id, c.name, c.phone||null, c.created_at]);
+  });
+  (backup.promotions || []).forEach(p => {
+    run(`INSERT INTO promotions (id, label, units, price, active) VALUES (?,?,?,?,?)`,
+      [p.id, p.label, p.units, p.price, p.active]);
+  });
+  (backup.sales || []).forEach(s => {
+    run(`INSERT INTO sales (id, client_id, type, promo_id, promo_label, quantity, unit_price, total, date) VALUES (?,?,?,?,?,?,?,?,?)`,
+      [s.id, s.client_id, s.type, s.promo_id||null, s.promo_label||null, s.quantity, s.unit_price, s.total, s.date]);
+  });
+  return true;
+}
+
 /* ---------------- IndexedDB persistence for the SQLite binary ---------------- */
 const IDB_NAME = "monster-vendedor-db";
 function idbOpen(){
@@ -321,6 +422,9 @@ function toast(msg){
 async function persist(){
   const data = db.export();
   await idbSet("db", data);
+  // No esperamos la subida a la nube para no trabar la interfaz;
+  // si falla (sin internet, etc.) el guardado local ya quedó hecho.
+  cloudPush();
 }
 
 async function initDB(){
@@ -351,6 +455,18 @@ async function initDB(){
     db.run(`INSERT INTO settings (key, value) VALUES ('unit_price', '1500')`);
     db.run(`INSERT INTO promotions (label, units, price, active) VALUES ('2 latas', 2, 3000, 1)`);
     db.run(`INSERT INTO promotions (label, units, price, active) VALUES ('3 latas', 3, 4200, 1)`);
+
+    // El almacenamiento local está vacío (primera vez, o se borró todo).
+    // Antes de asumir que es un celular nuevo, revisamos si hay un
+    // backup en la nube para restaurar automáticamente.
+    try {
+      const cloudBackup = await cloudPull();
+      if (cloudBackup && (cloudBackup.clients||[]).length){
+        restoreFromBackupObject(cloudBackup);
+        window._restoredFromCloud = true;
+      }
+    } catch(e) { console.warn("Restauración automática desde la nube falló:", e); }
+
     await persist();
   }
 }
@@ -418,7 +534,7 @@ function cycleLabel(year, month){
 function currentCycle(){
   const now = new Date();
   let year = now.getFullYear(), month = now.getMonth()+1;
-  if (now.getDate() >= 19){
+  if (now.getDate() > 19){
     month += 1;
     if (month > 12){ month = 1; year += 1; }
   }
@@ -1237,36 +1353,7 @@ $("#importFile").addEventListener("change", async (e) => {
   );
   if (!ok) { e.target.value = ""; return; }
 
-  // Limpiar tablas
-  run(`DELETE FROM sales`);
-  run(`DELETE FROM clients`);
-  run(`DELETE FROM promotions`);
-  run(`DELETE FROM settings`);
-
-  // Restaurar settings
-  (backup.settings || []).forEach(s => {
-    run(`INSERT INTO settings (key, value) VALUES (?,?)`, [s.key, s.value]);
-  });
-
-  // Restaurar clientes (guardando mapa de id viejo → nuevo)
-  const clientIdMap = {};
-  (backup.clients || []).forEach(c => {
-    run(`INSERT INTO clients (id, name, phone, created_at) VALUES (?,?,?,?)`, [c.id, c.name, c.phone||null, c.created_at]);
-    clientIdMap[c.id] = c.id;
-  });
-
-  // Restaurar promociones
-  (backup.promotions || []).forEach(p => {
-    run(`INSERT INTO promotions (id, label, units, price, active) VALUES (?,?,?,?,?)`,
-      [p.id, p.label, p.units, p.price, p.active]);
-  });
-
-  // Restaurar ventas
-  (backup.sales || []).forEach(s => {
-    run(`INSERT INTO sales (id, client_id, type, promo_id, promo_label, quantity, unit_price, total, date) VALUES (?,?,?,?,?,?,?,?,?)`,
-      [s.id, s.client_id, s.type, s.promo_id||null, s.promo_label||null, s.quantity, s.unit_price, s.total, s.date]);
-  });
-
+  restoreFromBackupObject(backup);
   await persist();
   renderAll();
   e.target.value = "";
@@ -1278,6 +1365,9 @@ $("#importFile").addEventListener("change", async (e) => {
   await initDB();
   switchView("promos");
   renderAll();
+  if (window._restoredFromCloud){
+    toast("Datos restaurados automáticamente desde la nube ☁️");
+  }
   if ("serviceWorker" in navigator){
     try { await navigator.serviceWorker.register("sw.js"); } catch(e){ console.warn("SW no registrado", e); }
   }
