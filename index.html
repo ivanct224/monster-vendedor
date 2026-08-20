@@ -235,6 +235,12 @@
           <input type="file" id="importFile" accept=".json" style="display:none;">
         </label>
       </div>
+      <div style="border-top:1px dashed var(--line);padding-top:10px;">
+        <div style="font-weight:600;margin-bottom:3px;">Recordatorio</div>
+        <div style="color:var(--ink-dim);font-size:13px;margin-bottom:10px;">Recibí un aviso el día 18 de cada mes (un día antes del cierre) para exportar el backup a tiempo.</div>
+        <button class="btn btn-ghost btn-block" id="enableReminderBtn">&#128276; Activar recordatorio de backup</button>
+        <div id="reminderStatus" style="color:var(--ink-dim);font-size:12px;margin-top:6px;"></div>
+      </div>
     </div>
 
     <p class="install-hint">Para guardar como acceso directo: abrí el menú del navegador y elegí "Instalar aplicación" o "Agregar a pantalla de inicio".</p>
@@ -1360,6 +1366,93 @@ $("#importFile").addEventListener("change", async (e) => {
   toast(`Backup restaurado: ${backup.clients.length} clientes, ${backup.sales.length} cobros`);
 });
 
+/* ---------------- Recordatorio de backup (día 18) ----------------
+   Usa una IndexedDB chica y separada ("monster-reminder-meta") que
+   también lee/escribe el service worker, para no avisar dos veces en
+   el mismo ciclo. Si el navegador soporta Periodic Background Sync
+   (Chrome/Android con la app instalada y usada seguido), el aviso
+   puede aparecer aunque la app esté cerrada. Si no, igual se revisa
+   cada vez que se abre la app entre el día 17 y el 19. */
+const REMINDER_DB = "monster-reminder-meta";
+function reminderDbOpen(){
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(REMINDER_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function reminderGet(key){
+  const db = await reminderDbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("kv", "readonly");
+    const r = tx.objectStore("kv").get(key);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function reminderSet(key, value){
+  const db = await reminderDbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").put(value, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+function closingCycleKey(){
+  const now = new Date();
+  let year = now.getFullYear(), month = now.getMonth()+1;
+  if (now.getDate() > 19){ month += 1; if (month > 12){ month = 1; year += 1; } }
+  return `${year}-${month}`;
+}
+async function checkBackupReminderNow(){
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const day = new Date().getDate();
+  if (day < 17 || day > 19) return; // fuera de la ventana de aviso (17,18,19)
+  const cycleKey = closingCycleKey();
+  const last = await reminderGet("lastReminderCycle");
+  if (last === cycleKey) return; // ya se avisó en este ciclo
+  if ("serviceWorker" in navigator){
+    const reg = await navigator.serviceWorker.ready;
+    reg.showNotification("Monster — Recordatorio de backup", {
+      body: "El ciclo cierra el día 19. Exportá un backup antes de que cambie el mes para no perder datos.",
+      icon: "icon-192.png",
+      badge: "icon-192.png",
+      tag: "backup-reminder"
+    });
+  }
+  await reminderSet("lastReminderCycle", cycleKey);
+}
+async function enableBackupReminders(){
+  if (!("Notification" in window)){
+    toast("Tu navegador no soporta notificaciones");
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted"){
+    $("#reminderStatus").textContent = "Permiso de notificaciones no concedido.";
+    toast("Permiso no concedido");
+    return;
+  }
+  let bgMsg = "Vas a recibir el aviso al abrir la app entre el 17 y el 19 de cada mes.";
+  if ("serviceWorker" in navigator){
+    const reg = await navigator.serviceWorker.ready;
+    if ("periodicSync" in reg){
+      try {
+        await reg.periodicSync.register("backup-reminder", { minInterval: 24 * 60 * 60 * 1000 });
+        bgMsg = "Activado, incluso con la app cerrada (según lo permita el sistema).";
+      } catch(e){
+        console.warn("Periodic Background Sync no disponible:", e);
+      }
+    }
+  }
+  $("#reminderStatus").textContent = bgMsg;
+  toast("Recordatorio activado ✅");
+  checkBackupReminderNow();
+}
+$("#enableReminderBtn").addEventListener("click", enableBackupReminders);
+
 /* ---------------- Boot ---------------- */
 (async function boot(){
   await initDB();
@@ -1371,6 +1464,7 @@ $("#importFile").addEventListener("change", async (e) => {
   if ("serviceWorker" in navigator){
     try { await navigator.serviceWorker.register("sw.js"); } catch(e){ console.warn("SW no registrado", e); }
   }
+  checkBackupReminderNow();
 })();
 </script>
 </body>
