@@ -24,6 +24,7 @@
     --ink:#eef2ea;
     --ink-dim:#9aa79a;
     --red:#ff5d5d;
+    --amber:#ffb84d;
     --radius:14px;
   }
   *{box-sizing:border-box;}
@@ -32,12 +33,8 @@
   .mono{font-family:'JetBrains Mono',monospace;}
   .display{font-family:'Archivo Black',sans-serif;}
 
-  /* claw signature */
   .claw{position:relative;width:46px;height:34px;flex:none;}
   .claw svg{width:100%;height:100%;display:block;}
-  .claw-divider{height:14px;width:100%;background-repeat:repeat-x;background-size:34px 14px;background-image:
-    linear-gradient(115deg, transparent 40%, var(--lime) 40%, var(--lime) 52%, transparent 52%);
-    opacity:.55; margin:2px 0 16px;}
 
   header.top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,var(--bg) 70%, rgba(11,14,12,0));backdrop-filter:blur(6px);padding:18px 18px 10px;display:flex;align-items:center;gap:12px;}
   header.top .titles{flex:1;min-width:0;}
@@ -56,7 +53,7 @@
   .section-title .count{color:var(--lime);font-size:12px;}
 
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;}
-  .client-row{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s, transform .1s;}
+  .client-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s, transform .1s;}
   .client-row:active{transform:scale(.98);}
   .client-row:hover{border-color:var(--lime-dim);}
   .client-row .name{font-weight:600;font-size:15px;}
@@ -69,9 +66,14 @@
   .icon-btn:active{transform:scale(.94);}
   .icon-btn svg{width:18px;height:18px;}
 
-  .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;margin-right:6px;}
+  .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;margin-right:6px;white-space:nowrap;}
   .pill.promo{background:rgba(183,255,57,.12);color:var(--lime);}
   .pill.unit{background:rgba(255,255,255,.08);color:var(--ink-dim);}
+  .pill.paid{background:rgba(183,255,57,.14);color:var(--lime);}
+  .pill.pending{background:rgba(255,184,77,.14);color:var(--amber);}
+  .pill.overdue{background:rgba(255,93,93,.14);color:var(--red);}
+  .pill.open,.pill.none{background:rgba(255,255,255,.08);color:var(--ink-dim);}
+  .status-pill{font-size:12px;padding:6px 12px;margin:0;flex:none;}
 
   .promo-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:10px;position:relative;overflow:hidden;}
   .promo-card .tag{position:absolute;top:0;right:0;background:var(--lime);color:#0b0e0c;font-weight:700;font-size:11px;padding:5px 12px;border-radius:0 0 0 10px;}
@@ -80,6 +82,7 @@
   .promo-card .units{color:var(--ink-dim);font-size:12px;}
 
   .btn{appearance:none;border:none;border-radius:10px;padding:13px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;}
+  .btn:disabled{opacity:.5;cursor:default;}
   .btn-primary{background:var(--lime);color:#0b0e0c;}
   .btn-primary:active{transform:scale(.97);}
   .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink);}
@@ -105,7 +108,7 @@
   nav.tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);
     display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom);}
   nav.tabbar button{flex:1;background:none;border:none;color:var(--ink-dim);padding:11px 0 9px;font-family:inherit;
-    display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;cursor:pointer;}
+    display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;cursor:pointer;}
   nav.tabbar button .ic{width:20px;height:20px;}
   nav.tabbar button.active{color:var(--lime);}
   nav.tabbar button svg{stroke:currentColor;}
@@ -114,7 +117,6 @@
   .empty .claw{margin:0 auto 12px;opacity:.5;}
   .empty p{font-size:13px;max-width:240px;margin:6px auto 0;}
 
-  /* modal */
   .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center;
     opacity:0;pointer-events:none;transition:opacity .18s;}
   .overlay.show{opacity:1;pointer-events:auto;}
@@ -132,23 +134,64 @@
   .total-line{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-top:1px dashed var(--line);margin-top:8px;}
   .total-line .lbl{color:var(--ink-dim);font-size:13px;}
   .total-line .val{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;color:var(--lime);}
+  .line{display:flex;justify-content:space-between;padding:6px 2px;font-size:14px;}
+  .line .lbl{color:var(--ink-dim);}
+  .line .val{font-family:'JetBrains Mono',monospace;}
+  .note{color:var(--ink-dim);font-size:12.5px;margin:8px 2px;line-height:1.45;}
+  .note.warn{color:var(--amber);}
+  .note.bad{color:var(--red);}
 
   table.report{width:100%;border-collapse:collapse;font-size:13px;}
   table.report th{text-align:left;color:var(--ink-dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:8px 6px;border-bottom:1px solid var(--line);}
   table.report td{padding:10px 6px;border-bottom:1px solid var(--line);}
-  table.report td.num{font-family:'JetBrains Mono',monospace;text-align:right;}
+  table.report td.num{font-family:'JetBrains Mono',monospace;text-align:right;white-space:nowrap;}
   table.report tr.totalrow td{font-weight:700;color:var(--lime);border-top:2px solid var(--lime-dim);border-bottom:none;}
 
   .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--lime);
-    color:#0b0e0c;padding:11px 18px;border-radius:30px;font-weight:700;font-size:13px;opacity:0;transition:.2s;z-index:60;pointer-events:none;}
+    color:#0b0e0c;padding:11px 18px;border-radius:30px;font-weight:700;font-size:13px;opacity:0;transition:.2s;z-index:80;pointer-events:none;max-width:90vw;text-align:center;}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
   .install-hint{font-size:11px;color:var(--ink-dim);margin-top:10px;text-align:center;}
+
+  /* ---- Login ---- */
+  #authScreen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;}
+  .auth-box{width:100%;max-width:340px;text-align:center;}
+  .auth-box .claw{width:70px;height:52px;margin:0 auto 10px;}
+  .auth-box h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px;}
+  .auth-sub{color:var(--ink-dim);font-size:13px;margin-bottom:18px;}
+  .auth-error{color:var(--red);font-size:13px;min-height:18px;margin-bottom:10px;}
+  .auth-box form{text-align:left;}
+  body.authed #authScreen{display:none;}
+  body:not(.authed) > header.top,
+  body:not(.authed) > main,
+  body:not(.authed) > .fab,
+  body:not(.authed) > nav.tabbar{display:none !important;}
 
   ::-webkit-scrollbar{width:0;height:0;}
 </style>
 </head>
 <body>
+
+<!-- ============ LOGIN ============ -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="claw" aria-hidden="true">
+      <svg viewBox="0 0 46 34"><g stroke="#b7ff39" stroke-width="6" stroke-linecap="round">
+        <line x1="4" y1="4" x2="16" y2="30"/><line x1="17" y1="4" x2="29" y2="30"/><line x1="30" y1="4" x2="42" y2="30"/>
+      </g></svg>
+    </div>
+    <h1 class="display">MONSTER</h1>
+    <div id="authLoading" class="auth-sub">Cargando…</div>
+    <form id="authForm" style="display:none" autocomplete="on">
+      <div class="auth-sub" id="authSub" style="text-align:center;">Ingresá con tu usuario</div>
+      <input id="authUser" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="Usuario">
+      <input id="authPass" type="password" autocomplete="current-password" placeholder="Contraseña">
+      <input id="authPass2" type="password" autocomplete="new-password" placeholder="Repetir contraseña" style="display:none">
+      <div id="authError" class="auth-error"></div>
+      <button class="btn btn-primary btn-block" id="authSubmit" type="submit">Ingresar</button>
+    </form>
+  </div>
+</div>
 
 <header class="top">
   <div class="claw" aria-hidden="true">
@@ -161,12 +204,20 @@
     <div class="date" id="todayLabel">—</div>
   </div>
   <div class="badge" id="clientCountBadge">0 clientes</div>
+  <button class="icon-btn" id="accountBtn" title="Cuenta">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+  </button>
 </header>
 
 <main>
+  <div id="adminBanner" style="display:none" class="banner">
+    <div style="flex:1;min-width:0;"><b id="adminBannerName">Editando datos</b><p>Estás viendo y editando los datos de este usuario como administrador.</p></div>
+    <button class="btn btn-ghost btn-sm" id="adminBackBtn" style="flex:none;">← Usuarios</button>
+  </div>
+
   <div id="dueBanner" style="display:none" class="banner">
     <div class="claw" style="width:30px;height:24px;"><svg viewBox="0 0 46 34"><g stroke="#b7ff39" stroke-width="7" stroke-linecap="round"><line x1="4" y1="4" x2="16" y2="30"/><line x1="17" y1="4" x2="29" y2="30"/><line x1="30" y1="4" x2="42" y2="30"/></g></svg></div>
-    <div><b>Hoy es día de cobro (19)</b><p>Revisá el reporte del mes y cerrá cuentas con tus clientes.</p></div>
+    <div><b>Hoy es día de cobro (19)</b><p>Revisá el listado de pago y cerrá cuentas con tus clientes.</p></div>
   </div>
 
   <!-- PROMOCIONES -->
@@ -175,21 +226,22 @@
     <div id="promoList"></div>
     <button class="btn btn-ghost btn-block" id="newPromoBtn" style="margin:6px 0 18px;">+ Nueva promoción</button>
 
-    <div class="section-title"><h2>Cobrar promoción a cliente</h2></div>
+    <div class="section-title"><h2>Registrar cobro a cliente</h2></div>
     <div id="promoClientList"></div>
   </section>
 
-  <!-- UNIDADES -->
-  <section id="view-units" style="display:none">
+  <!-- LISTADO DE PAGO -->
+  <section id="view-pay" style="display:none">
     <div class="card">
-      <label class="field-label">Precio unitario por defecto</label>
       <div class="row">
-        <input type="number" id="defaultUnitPrice" inputmode="decimal" placeholder="0">
-        <button class="btn btn-ghost" id="saveUnitPriceBtn" style="flex:none;">Guardar</button>
+        <select id="payMonth"></select>
+        <select id="payYear"></select>
       </div>
+      <div id="payCycleNote" style="color:var(--ink-dim);font-size:12px;line-height:1.5;"></div>
     </div>
-    <div class="section-title"><h2>Cobrar unidades a cliente</h2></div>
-    <div id="unitClientList"></div>
+    <div class="section-title"><h2>Listado de pago</h2><span class="count" id="payCount"></span></div>
+    <div id="payList"></div>
+    <p class="install-hint">Tocá un cliente para marcarlo como pagado o ver/enviar su detalle. Si un ciclo cerrado sigue impago pasados 7 días de la fecha de corte, el saldo se suma al ciclo siguiente.</p>
   </section>
 
   <!-- REPORTE -->
@@ -220,6 +272,15 @@
     <div class="section-title"><h2>Clientes</h2><span class="count" id="clientsTotalCount"></span></div>
     <div id="clientsManageList"></div>
 
+    <div class="section-title" style="margin-top:24px;"><h2>Precio unitario</h2></div>
+    <div class="card">
+      <label class="field-label">Precio unitario por defecto</label>
+      <div class="row">
+        <input type="number" id="defaultUnitPrice" inputmode="decimal" placeholder="0">
+        <button class="btn btn-ghost" id="saveUnitPriceBtn" style="flex:none;">Guardar</button>
+      </div>
+    </div>
+
     <div class="section-title" style="margin-top:24px;"><h2>Backup de datos</h2></div>
     <div class="card" style="display:flex;flex-direction:column;gap:10px;">
       <div>
@@ -245,6 +306,26 @@
 
     <p class="install-hint">Para guardar como acceso directo: abrí el menú del navegador y elegí "Instalar aplicación" o "Agregar a pantalla de inicio".</p>
   </section>
+
+  <!-- USUARIOS (solo administrador) -->
+  <section id="view-users" style="display:none">
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:10px;">Crear usuario</div>
+      <label class="field-label">Nombre visible</label>
+      <input type="text" id="newUserDisplay" placeholder="Ej: Vendedor">
+      <label class="field-label">Usuario (para ingresar)</label>
+      <input type="text" id="newUserName" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ej: vendedor1">
+      <label class="field-label">Contraseña (mínimo 6)</label>
+      <input type="text" id="newUserPass" autocomplete="off" placeholder="Contraseña inicial">
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink-dim);margin-bottom:12px;">
+        <input type="checkbox" id="newUserCopyLegacy" style="width:auto;margin:3px 0 0;">
+        <span>Copiar los datos de la versión anterior de la app (backup en la nube que ya existía)</span>
+      </label>
+      <button class="btn btn-primary btn-block" id="createUserBtn">Crear usuario</button>
+    </div>
+    <div class="section-title"><h2>Usuarios</h2><span class="count" id="usersCount"></span></div>
+    <div id="usersList"></div>
+  </section>
 </main>
 
 <button class="fab" id="fabBtn" title="Acción rápida">+</button>
@@ -254,9 +335,9 @@
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2 L5 22 L19 22 Z"/></svg>
     Promociones
   </button>
-  <button data-view="units">
-    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
-    Unidades
+  <button data-view="pay">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+    Pagos
   </button>
   <button data-view="report">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 21V8M10 21V3M17 21V12"/></svg>
@@ -265,6 +346,10 @@
   <button data-view="clients">
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
     Clientes
+  </button>
+  <button data-view="users" style="display:none">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+    Usuarios
   </button>
 </nav>
 
@@ -277,12 +362,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
-/* ---------------- Backup en la nube (Firebase) ----------------
-   Además de guardar todo en IndexedDB (local, en el celular), la app
-   sube automáticamente una copia a Firestore cada vez que se guarda
-   algo. Si en algún momento se borra el almacenamiento local (borrado
-   de caché, reinstalación, limpieza del sistema, etc.), al abrir la
-   app de nuevo detecta que está vacía y restaura sola desde la nube. */
+/* =====================================================================
+   Firebase: inicio de sesión + backup en la nube por usuario
+   - Cada usuario tiene su propio documento: backups/{uid}
+   - El administrador (users/{uid}.role == "admin") puede leer y escribir
+     los datos de cualquier usuario, y es el único que crea usuarios.
+   - Los usuarios se identifican con "usuario" + contraseña; internamente
+     se guardan en Firebase Auth como usuario@monster.app
+   ===================================================================== */
 const firebaseConfig = {
   apiKey: "AIzaSyCtQWu2sAEWn-vcFjex-7QnKufq2crjQPg",
   authDomain: "monster-ee6a3.firebaseapp.com",
@@ -295,67 +382,87 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const fbAuth = firebase.auth();
 const fbDb = firebase.firestore();
-const CLOUD_DOC = fbDb.collection("backups").doc("main");
 
-let cloudAuthPromise = null;
-function ensureCloudAuth(){
-  if (cloudAuthPromise) return cloudAuthPromise;
-  cloudAuthPromise = new Promise((resolve) => {
-    const unsub = fbAuth.onAuthStateChanged((user) => {
-      if (user){ unsub(); resolve(true); }
-    });
-    fbAuth.signInAnonymously().catch((e) => {
-      console.warn("No se pudo autenticar con Firebase (backup en la nube desactivado por ahora):", e);
-      resolve(false);
-    });
-  });
-  return cloudAuthPromise;
+const EMAIL_DOMAIN = "monster.app";
+function cleanUsername(u){ return String(u||"").trim().toLowerCase().replace(/\s+/g,""); }
+function usernameToEmail(u){ return cleanUsername(u) + "@" + EMAIL_DOMAIN; }
+function validUsername(u){ return /^[a-z0-9._-]{3,30}$/.test(u); }
+
+function withTimeout(promise, ms){
+  return Promise.race([
+    promise,
+    new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))
+  ]);
 }
 
+function authErrorMsg(e){
+  const c = (e && e.code) || "";
+  if (c.includes("user-not-found") || c.includes("wrong-password") || c.includes("invalid-credential") || c.includes("invalid-login")) return "Usuario o contraseña incorrectos";
+  if (c.includes("too-many-requests")) return "Demasiados intentos. Esperá unos minutos";
+  if (c.includes("network")) return "Sin conexión a internet";
+  if (c.includes("operation-not-allowed")) return "Falta activar 'Correo/contraseña' en Firebase Authentication";
+  if (c.includes("email-already-in-use")) return "Ese usuario ya existe";
+  if (c.includes("weak-password")) return "La contraseña debe tener al menos 6 caracteres";
+  if (c.includes("requires-recent-login")) return "Cerrá sesión, volvé a ingresar e intentá de nuevo";
+  if (c.includes("permission-denied")) return "Sin permisos: revisá las reglas de Firestore";
+  return "Error: " + ((e && e.message) || c || "desconocido");
+}
+
+/* ---------------- Estado de sesión ---------------- */
+let SQL, db;
+let profile = null;        // {uid, username, displayName, role}
+let activeUid = null;      // dueño de los datos que se están viendo
+let activeName = "";
+let setupMode = false;
+let settingUp = false;
+let pendingAuthMsg = "";
+let usersCache = {};
+let secondaryApp = null;
+
+/* ---------------- Backup en la nube (por usuario) ---------------- */
 function buildBackupObject(){
-  const clients   = q(`SELECT * FROM clients`);
-  const promos    = q(`SELECT * FROM promotions`);
-  const sales     = q(`SELECT * FROM sales`);
-  const settings  = q(`SELECT * FROM settings`);
   return {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
-    clients, promotions: promos, sales, settings
+    clients: q(`SELECT * FROM clients`),
+    promotions: q(`SELECT * FROM promotions`),
+    sales: q(`SELECT * FROM sales`),
+    payments: q(`SELECT * FROM payments`),
+    settings: q(`SELECT * FROM settings`)
   };
 }
-
-async function cloudPush(){
+async function cloudPushFor(uid){
+  if (!uid || !db) return;
   try {
-    const ok = await ensureCloudAuth();
-    if (!ok) return;
-    await CLOUD_DOC.set(buildBackupObject());
+    const obj = buildBackupObject();
+    await fbDb.collection("backups").doc(uid).set(obj);
   } catch (e) {
-    // Sin internet u otro error: no rompemos la app, el respaldo local sigue funcionando.
     console.warn("No se pudo subir el backup a la nube:", e);
   }
 }
-
-async function cloudPull(){
+async function cloudPull(uid){
   try {
-    const ok = await ensureCloudAuth();
-    if (!ok) return null;
-    const snap = await CLOUD_DOC.get();
-    return snap.exists ? snap.data() : null;
+    const snap = await withTimeout(fbDb.collection("backups").doc(uid).get(), 8000);
+    return { ok: true, data: snap.exists ? snap.data() : null };
   } catch (e) {
     console.warn("No se pudo descargar el backup de la nube:", e);
-    return null;
+    return { ok: false, data: null };
   }
 }
+function backupUpdatedAt(b){
+  if (!b) return 0;
+  const s = (b.settings || []).find(x => x.key === "updated_at");
+  if (s && Number(s.value)) return Number(s.value);
+  return Date.parse(b.exportedAt || "") || 0;
+}
 
-/* Restaura la base a partir de un objeto de backup (mismo formato que
-   exporta el botón "Exportar backup"). Se usa tanto para importar un
-   archivo a mano como para la restauración automática desde la nube. */
 function restoreFromBackupObject(backup){
   if (!backup || !backup.clients || !backup.sales) return false;
 
   run(`DELETE FROM sales`);
   run(`DELETE FROM clients`);
   run(`DELETE FROM promotions`);
+  run(`DELETE FROM payments`);
   run(`DELETE FROM settings`);
 
   (backup.settings || []).forEach(s => {
@@ -372,10 +479,14 @@ function restoreFromBackupObject(backup){
     run(`INSERT INTO sales (id, client_id, type, promo_id, promo_label, quantity, unit_price, total, date) VALUES (?,?,?,?,?,?,?,?,?)`,
       [s.id, s.client_id, s.type, s.promo_id||null, s.promo_label||null, s.quantity, s.unit_price, s.total, s.date]);
   });
+  (backup.payments || []).forEach(p => {
+    run(`INSERT OR REPLACE INTO payments (client_id, year, month, paid, paid_date, settled_in) VALUES (?,?,?,?,?,?)`,
+      [p.client_id, p.year, p.month, p.paid ? 1 : 0, p.paid_date||null, p.settled_in||null]);
+  });
   return true;
 }
 
-/* ---------------- IndexedDB persistence for the SQLite binary ---------------- */
+/* ---------------- IndexedDB (copia local del SQLite, una por usuario) ---------------- */
 const IDB_NAME = "monster-vendedor-db";
 function idbOpen(){
   return new Promise((res, rej) => {
@@ -386,95 +497,157 @@ function idbOpen(){
   });
 }
 async function idbGet(key){
-  const db = await idbOpen();
+  const d = await idbOpen();
   return new Promise((res, rej) => {
-    const tx = db.transaction("files", "readonly");
+    const tx = d.transaction("files", "readonly");
     const r = tx.objectStore("files").get(key);
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 }
 async function idbSet(key, value){
-  const db = await idbOpen();
+  const d = await idbOpen();
   return new Promise((res, rej) => {
-    const tx = db.transaction("files", "readwrite");
+    const tx = d.transaction("files", "readwrite");
     tx.objectStore("files").put(value, key);
     tx.oncomplete = () => res();
     tx.onerror = () => rej(tx.error);
   });
 }
 
-/* ---------------- App state ---------------- */
-let SQL, db;
-let currentView = "promos";
-let pendingChargeClientId = null;
-let pendingChargeType = "promo"; // 'promo' | 'unit'
-
+/* ---------------- Utilidades ---------------- */
 const MONTHS = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const GRACE_DAYS = 7; // días de gracia después de la fecha de corte (día 19)
+
+let pendingChargeClientId = null;
+let pendingChargeType = "promo";
+let currentView = "promos";
+let _cache = new Map();
+function clearCache(){ _cache.clear(); }
 
 function $(sel){ return document.querySelector(sel); }
 function $all(sel){ return Array.from(document.querySelectorAll(sel)); }
-function todayISO(){ return new Date().toISOString().slice(0,10); }
+function isoLocal(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function todayISO(){ return isoLocal(new Date()); }
+function addDaysISO(iso, n){ const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); return isoLocal(d); }
+function daysBetween(aISO, bISO){ return Math.round((new Date(bISO + "T00:00:00") - new Date(aISO + "T00:00:00")) / 86400000); }
 function money(n){ return "$" + Math.round(n).toLocaleString("es-CL"); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function formatDate(iso){
+  const d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString("es-CL", { day:'2-digit', month:'short' });
+}
 
-function toast(msg){
+function toast(msg, ms){
   const t = $("#toast");
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(t._timer);
-  t._timer = setTimeout(()=>t.classList.remove("show"), 1800);
+  t._timer = setTimeout(()=>t.classList.remove("show"), ms || 1800);
+}
+
+/* ---------------- Base de datos ---------------- */
+function ensureSchema(){
+  db.run(`CREATE TABLE IF NOT EXISTS payments (
+    client_id INTEGER NOT NULL, year INTEGER NOT NULL, month INTEGER NOT NULL,
+    paid INTEGER DEFAULT 0, paid_date TEXT, settled_in TEXT,
+    PRIMARY KEY (client_id, year, month)
+  )`);
+  try { db.run(`ALTER TABLE clients ADD COLUMN phone TEXT`); } catch(e) { /* ya existe */ }
+}
+function createFreshDb(){
+  const d = new SQL.Database();
+  d.run(`
+    CREATE TABLE clients (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT, created_at TEXT);
+    CREATE TABLE promotions (id INTEGER PRIMARY KEY AUTOINCREMENT, label TEXT NOT NULL, units INTEGER, price REAL, active INTEGER DEFAULT 1);
+    CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
+    CREATE TABLE sales (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      client_id INTEGER NOT NULL,
+      type TEXT NOT NULL,
+      promo_id INTEGER,
+      promo_label TEXT,
+      quantity REAL NOT NULL,
+      unit_price REAL NOT NULL,
+      total REAL NOT NULL,
+      date TEXT NOT NULL
+    );
+    CREATE TABLE payments (
+      client_id INTEGER NOT NULL, year INTEGER NOT NULL, month INTEGER NOT NULL,
+      paid INTEGER DEFAULT 0, paid_date TEXT, settled_in TEXT,
+      PRIMARY KEY (client_id, year, month)
+    );
+  `);
+  d.run(`INSERT INTO settings (key, value) VALUES ('unit_price', '1500')`);
+  d.run(`INSERT INTO promotions (label, units, price, active) VALUES ('2 latas', 2, 3000, 1)`);
+  d.run(`INSERT INTO promotions (label, units, price, active) VALUES ('3 latas', 3, 4200, 1)`);
+  return d;
+}
+function ensureDefaults(){
+  if (getSetting("unit_price") === null) setSetting("unit_price", "1500");
+}
+
+/* Carga los datos de un usuario: copia local + comparación con la nube.
+   Gana la versión más reciente (así los cambios del administrador llegan
+   al usuario y los cambios hechos sin internet no se pierden). */
+async function loadDataFor(uid, opts){
+  opts = opts || {};
+  const forceCloud = !!opts.forceCloud;
+  const cloud = await cloudPull(uid);
+  if (forceCloud && !cloud.ok){
+    toast("No se pudieron cargar los datos (sin conexión)", 2800);
+    return { ok: false };
+  }
+  if (db){ try { db.close(); } catch(e){} db = null; }
+
+  const saved = await idbGet("db_" + uid);
+  let restored = false, needPush = false;
+  if (saved){
+    db = new SQL.Database(new Uint8Array(saved));
+    ensureSchema();
+  } else {
+    db = createFreshDb();
+  }
+  const localUpdated = Number(getSetting("updated_at") || 0);
+
+  if (cloud.ok && cloud.data && cloud.data.clients){
+    const cu = backupUpdatedAt(cloud.data);
+    if (forceCloud || !saved || cu > localUpdated){
+      restoreFromBackupObject(cloud.data);
+      restored = true;
+    } else if (localUpdated > cu){
+      needPush = true;
+    }
+  } else if (!saved && profile && uid === profile.uid && profile.role !== "admin"){
+    // Migración: datos locales de la versión anterior (sin usuarios) en este equipo
+    const adopted = await idbGet("legacy_adopted");
+    const legacy = adopted ? null : await idbGet("db");
+    if (legacy){
+      try {
+        db.close();
+        db = new SQL.Database(new Uint8Array(legacy));
+        ensureSchema();
+        await idbSet("legacy_adopted", uid);
+        needPush = true;
+      } catch(e){ console.warn("No se pudo migrar la base anterior:", e); db = createFreshDb(); }
+    }
+  } else if (saved && cloud.ok && !cloud.data){
+    needPush = true;
+  }
+
+  ensureDefaults();
+  if (needPush && !Number(getSetting("updated_at") || 0)) setSetting("updated_at", String(Date.now()));
+  await idbSet("db_" + uid, db.export());
+  if (needPush) cloudPushFor(uid);
+  return { ok: true, restored };
 }
 
 async function persist(){
-  const data = db.export();
-  await idbSet("db", data);
-  // No esperamos la subida a la nube para no trabar la interfaz;
-  // si falla (sin internet, etc.) el guardado local ya quedó hecho.
-  cloudPush();
-}
-
-async function initDB(){
-  SQL = await initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}` });
-  const saved = await idbGet("db");
-  if (saved) {
-    db = new SQL.Database(new Uint8Array(saved));
-    // Migración: agregar columna phone si no existe (bases creadas antes de esta versión)
-    try { db.run(`ALTER TABLE clients ADD COLUMN phone TEXT`); } catch(e) { /* ya existe */ }
-  } else {
-    db = new SQL.Database();
-    db.run(`
-      CREATE TABLE clients (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT, created_at TEXT);
-      CREATE TABLE promotions (id INTEGER PRIMARY KEY AUTOINCREMENT, label TEXT NOT NULL, units INTEGER, price REAL, active INTEGER DEFAULT 1);
-      CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
-      CREATE TABLE sales (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        client_id INTEGER NOT NULL,
-        type TEXT NOT NULL,
-        promo_id INTEGER,
-        promo_label TEXT,
-        quantity REAL NOT NULL,
-        unit_price REAL NOT NULL,
-        total REAL NOT NULL,
-        date TEXT NOT NULL
-      );
-    `);
-    db.run(`INSERT INTO settings (key, value) VALUES ('unit_price', '1500')`);
-    db.run(`INSERT INTO promotions (label, units, price, active) VALUES ('2 latas', 2, 3000, 1)`);
-    db.run(`INSERT INTO promotions (label, units, price, active) VALUES ('3 latas', 3, 4200, 1)`);
-
-    // El almacenamiento local está vacío (primera vez, o se borró todo).
-    // Antes de asumir que es un celular nuevo, revisamos si hay un
-    // backup en la nube para restaurar automáticamente.
-    try {
-      const cloudBackup = await cloudPull();
-      if (cloudBackup && (cloudBackup.clients||[]).length){
-        restoreFromBackupObject(cloudBackup);
-        window._restoredFromCloud = true;
-      }
-    } catch(e) { console.warn("Restauración automática desde la nube falló:", e); }
-
-    await persist();
-  }
+  clearCache();
+  setSetting("updated_at", String(Date.now()));
+  await idbSet("db_" + activeUid, db.export());
+  // No esperamos la subida a la nube para no trabar la interfaz.
+  cloudPushFor(activeUid);
 }
 
 function q(sql, params=[]){
@@ -485,14 +658,12 @@ function q(sql, params=[]){
   stmt.free();
   return rows;
 }
-function run(sql, params=[]){
-  db.run(sql, params);
-}
+function run(sql, params=[]){ db.run(sql, params); }
 
-/* ---------------- Data helpers ---------------- */
+/* ---------------- Datos ---------------- */
 function getClients(){ return q(`SELECT * FROM clients ORDER BY name COLLATE NOCASE ASC`); }
 function getPromotions(){ return q(`SELECT * FROM promotions WHERE active=1 ORDER BY id ASC`); }
-function getSetting(key){ const r = q(`SELECT value FROM settings WHERE key=?`, [key]); return r.length? r[0].value : null; }
+function getSetting(key){ const r = q(`SELECT value FROM settings WHERE key=?`, [key]); return r.length ? r[0].value : null; }
 function setSetting(key, value){ run(`INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, [key, value]); }
 
 function addClient(name, phone){
@@ -504,36 +675,37 @@ function updateClientPhone(id, phone){
 function deleteClient(id){
   run(`DELETE FROM clients WHERE id=?`, [id]);
   run(`DELETE FROM sales WHERE client_id=?`, [id]);
+  run(`DELETE FROM payments WHERE client_id=?`, [id]);
 }
 function addPromotion(label, units, price){
   run(`INSERT INTO promotions (label, units, price, active) VALUES (?,?,?,1)`, [label, units, price]);
 }
-function deletePromotion(id){
-  run(`UPDATE promotions SET active=0 WHERE id=?`, [id]);
-}
+function deletePromotion(id){ run(`UPDATE promotions SET active=0 WHERE id=?`, [id]); }
 function registerSale({client_id, type, promo_id, promo_label, quantity, unit_price}){
   const total = quantity * unit_price;
   run(`INSERT INTO sales (client_id, type, promo_id, promo_label, quantity, unit_price, total, date) VALUES (?,?,?,?,?,?,?,?)`,
     [client_id, type, promo_id||null, promo_label||null, quantity, unit_price, total, todayISO()]);
+  clearCache();
   return total;
 }
 function clientLastSale(clientId, type){
   const r = q(`SELECT * FROM sales WHERE client_id=? AND type=? ORDER BY date DESC, id DESC LIMIT 1`, [clientId, type]);
-  return r.length? r[0] : null;
+  return r.length ? r[0] : null;
 }
+
 /* ---------------- Ciclo de facturación (corte día 19) ----------------
    El ciclo "Julio 2026" va del 19 de junio al 18 de julio de 2026,
    y cierra/se cobra el 19 de julio. Se identifica por el mes/año en que cierra. */
 function cycleRange(year, month){
   let prevMonth = month - 1, prevYear = year;
   if (prevMonth < 1){ prevMonth = 12; prevYear -= 1; }
-  const start = `${prevYear}-${String(prevMonth).padStart(2,'0')}-19`; // inclusive
-  const end   = `${year}-${String(month).padStart(2,'0')}-19`;         // exclusive (día de corte, arranca ciclo nuevo)
+  const start = `${prevYear}-${String(prevMonth).padStart(2,'0')}-19`;
+  const end   = `${year}-${String(month).padStart(2,'0')}-19`;
   return { start, end };
 }
 function cycleLabel(year, month){
-  let prevMonth = month - 1, prevYear = year;
-  if (prevMonth < 1){ prevMonth = 12; prevYear -= 1; }
+  let prevMonth = month - 1;
+  if (prevMonth < 1) prevMonth = 12;
   const shortMonths = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   return `19 ${shortMonths[prevMonth-1]} – 18 ${shortMonths[month-1]} (cierra 19 ${shortMonths[month-1]})`;
 }
@@ -546,39 +718,136 @@ function currentCycle(){
   }
   return { year, month };
 }
+function prevCycle(y, m){ return m === 1 ? { year:y-1, month:12 } : { year:y, month:m-1 }; }
+function nextCycle(y, m){ return m === 12 ? { year:y+1, month:1 } : { year:y, month:m+1 }; }
+function cycleName(y, m){ return `${MONTHS[m-1]} ${y}`; }
+function cycleEnd(y, m){ return cycleRange(y, m).end; }
+function cycleClosed(y, m){ return todayISO() >= cycleEnd(y, m); }
+function cycleDueDate(y, m){ return addDaysISO(cycleEnd(y, m), GRACE_DAYS); }
+function cycleOverdue(y, m){ return todayISO() > cycleDueDate(y, m); }
+function lastClosedCycle(){
+  const c = currentCycle();
+  return cycleClosed(c.year, c.month) ? c : prevCycle(c.year, c.month);
+}
+
 function clientPromoCountThisMonth(clientId, year, month){
   const { start, end } = cycleRange(year, month);
   const r = q(`SELECT COALESCE(SUM(quantity),0) as c FROM sales WHERE client_id=? AND type='promo' AND date>=? AND date<?`, [clientId, start, end]);
   return r[0].c;
 }
+
+/* ---------------- Pagos y arrastre de saldo ---------------- */
+function ownTotals(clientId, y, m){
+  const { start, end } = cycleRange(y, m);
+  const r = q(`SELECT type, COALESCE(SUM(total),0) t FROM sales WHERE client_id=? AND date>=? AND date<? GROUP BY type`, [clientId, start, end]);
+  let promo = 0, unit = 0;
+  r.forEach(x => { if (x.type === 'promo') promo += x.t; else unit += x.t; });
+  return { promo, unit, total: promo + unit };
+}
+function paymentRow(clientId, y, m){
+  const r = q(`SELECT * FROM payments WHERE client_id=? AND year=? AND month=?`, [clientId, y, m]);
+  return r.length ? r[0] : null;
+}
+function isPaid(clientId, y, m){ const p = paymentRow(clientId, y, m); return !!(p && p.paid); }
+function clientFirstDate(clientId){
+  const r = q(`SELECT MIN(date) d FROM sales WHERE client_id=?`, [clientId]);
+  return r.length ? r[0].d : null;
+}
+
+/* Totales de un ciclo: lo propio + el saldo impago del ciclo anterior,
+   pero solo si ese ciclo ya pasó su plazo (corte + 7 días) sin pagarse. */
+function cycleInfo(clientId, y, m, depth){
+  depth = depth || 0;
+  const key = `${clientId}|${y}|${m}`;
+  if (_cache.has(key)) return _cache.get(key);
+  const own = ownTotals(clientId, y, m);
+  let carry = { amount: 0, from: null };
+  const p = prevCycle(y, m);
+  if (depth < 36 && !isPaid(clientId, p.year, p.month) && cycleOverdue(p.year, p.month)){
+    const first = clientFirstDate(clientId);
+    if (first && cycleEnd(p.year, p.month) > first){
+      const pi = cycleInfo(clientId, p.year, p.month, depth + 1);
+      if (pi.total > 0) carry = { amount: pi.total, from: p };
+    }
+  }
+  const info = { own, carry, total: own.total + carry.amount };
+  _cache.set(key, info);
+  return info;
+}
+
+function cycleStatus(clientId, y, m){
+  const info = cycleInfo(clientId, y, m);
+  if (info.total <= 0) return { code: "none", info };
+  if (isPaid(clientId, y, m)) return { code: "paid", info };
+  if (!cycleClosed(y, m)) return { code: "open", info };
+  if (cycleOverdue(y, m)) return { code: "overdue", info };
+  return { code: "pending", info, daysLeft: daysBetween(todayISO(), cycleDueDate(y, m)) };
+}
+
+function upsertPayment(clientId, y, m, paid, paidDate, settledIn){
+  run(`INSERT INTO payments (client_id, year, month, paid, paid_date, settled_in) VALUES (?,?,?,?,?,?)
+       ON CONFLICT(client_id, year, month) DO UPDATE SET paid=excluded.paid, paid_date=excluded.paid_date, settled_in=excluded.settled_in`,
+    [clientId, y, m, paid ? 1 : 0, paidDate || null, settledIn || null]);
+}
+function setPaid(clientId, y, m, paid){
+  clearCache();
+  const key = `${y}-${m}`;
+  if (paid){
+    // Si este ciclo incluye saldos arrastrados, esos ciclos quedan saldados también.
+    const chain = [{ year: y, month: m }];
+    let cur = { year: y, month: m };
+    for (let i = 0; i < 36; i++){
+      const info = cycleInfo(clientId, cur.year, cur.month);
+      if (!info.carry.amount) break;
+      chain.push(info.carry.from);
+      cur = info.carry.from;
+    }
+    const today = todayISO();
+    chain.forEach((c, i) => upsertPayment(clientId, c.year, c.month, true, today, i === 0 ? null : key));
+  } else {
+    upsertPayment(clientId, y, m, false, null, null);
+    run(`UPDATE payments SET paid=0, paid_date=NULL, settled_in=NULL WHERE client_id=? AND settled_in=?`, [clientId, key]);
+  }
+  clearCache();
+}
+
 function monthlyReport(year, month){
-  const { start, end } = cycleRange(year, month);
-  const clients = getClients();
-  const rows = clients.map(c => {
-    const promoTotal = q(`SELECT COALESCE(SUM(total),0) t FROM sales WHERE client_id=? AND type='promo' AND date>=? AND date<?`, [c.id, start, end])[0].t;
-    const unitTotal = q(`SELECT COALESCE(SUM(total),0) t FROM sales WHERE client_id=? AND type='unit' AND date>=? AND date<?`, [c.id, start, end])[0].t;
-    return { id:c.id, name:c.name, promoTotal, unitTotal, total: promoTotal+unitTotal };
-  }).filter(r => r.total > 0 || true); // keep all clients visible
-  const grand = rows.reduce((a,r)=>({promo:a.promo+r.promoTotal, unit:a.unit+r.unitTotal, total:a.total+r.total}), {promo:0,unit:0,total:0});
+  const rows = getClients().map(c => {
+    const info = cycleInfo(c.id, year, month);
+    return {
+      id: c.id, name: c.name,
+      promoTotal: info.own.promo, unitTotal: info.own.unit,
+      carry: info.carry.amount, carryFrom: info.carry.from,
+      total: info.total
+    };
+  });
+  const grand = rows.reduce((a, r) => ({
+    promo: a.promo + r.promoTotal, unit: a.unit + r.unitTotal, carry: a.carry + r.carry, total: a.total + r.total
+  }), { promo:0, unit:0, carry:0, total:0 });
   return { rows, grand };
 }
 function clientMonthlyDetail(clientId, year, month){
   const { start, end } = cycleRange(year, month);
   const client = q(`SELECT * FROM clients WHERE id=?`, [clientId])[0];
   const sales = q(`SELECT * FROM sales WHERE client_id=? AND date>=? AND date<? ORDER BY date ASC, id ASC`, [clientId, start, end]);
-  const promoTotal = sales.filter(s=>s.type==='promo').reduce((a,s)=>a+s.total,0);
-  const unitTotal = sales.filter(s=>s.type==='unit').reduce((a,s)=>a+s.total,0);
-  return { client, sales, promoTotal, unitTotal, total: promoTotal+unitTotal };
+  const info = cycleInfo(clientId, year, month);
+  return {
+    client, sales,
+    promoTotal: info.own.promo, unitTotal: info.own.unit,
+    carry: info.carry, total: info.total,
+    status: cycleStatus(clientId, year, month).code
+  };
 }
 
-/* ---------------- Rendering ---------------- */
+/* ---------------- Renderizado ---------------- */
 function renderTopBadge(){
+  if (!db){ $("#clientCountBadge").textContent = "Admin"; return; }
   const n = getClients().length;
   $("#clientCountBadge").textContent = `${n} cliente${n===1?'':'s'}`;
 }
 function renderDueBanner(){
   const day = new Date().getDate();
-  $("#dueBanner").style.display = (day === 19) ? "flex" : "none";
+  $("#dueBanner").style.display = (day === 19 && activeUid) ? "flex" : "none";
 }
 function renderTodayLabel(){
   const d = new Date();
@@ -608,11 +877,11 @@ function renderPromosView(){
   const clients = getClients();
   const cl = $("#promoClientList");
   if (!clients.length){
-    cl.innerHTML = `<div class="empty"><p>Creá un cliente en la pestaña "Clientes" para empezar a cobrar promociones.</p></div>`;
+    cl.innerHTML = `<div class="empty"><p>Creá un cliente en la pestaña "Clientes" para empezar a cobrar.</p></div>`;
   } else {
+    const cyc = currentCycle();
     cl.innerHTML = clients.map(c => {
       const last = clientLastSale(c.id, 'promo');
-      const cyc = currentCycle();
       const countMonth = clientPromoCountThisMonth(c.id, cyc.year, cyc.month);
       return `
       <div class="client-row" data-client="${c.id}" data-charge="promo">
@@ -632,31 +901,58 @@ function renderPromosView(){
   }
 }
 
-function renderUnitsView(){
-  $("#defaultUnitPrice").value = getSetting("unit_price") || "";
-  const clients = getClients();
-  const cl = $("#unitClientList");
-  if (!clients.length){
-    cl.innerHTML = `<div class="empty"><p>Creá un cliente en la pestaña "Clientes" para empezar a cobrar unidades.</p></div>`;
-  } else {
-    cl.innerHTML = clients.map(c => {
-      const last = clientLastSale(c.id, 'unit');
-      return `
-      <div class="client-row" data-client="${c.id}" data-charge="unit">
-        <div>
-          <div class="name">${escapeHtml(c.name)}</div>
-          <div class="meta">
-            <span class="pill unit">unidad</span>
-            ${last ? `Última: ${formatDate(last.date)} · ${last.quantity} un. · ${money(last.total)}` : 'Sin compras unitarias aún'}
-          </div>
-        </div>
-        <div class="row-actions">
-          <button class="icon-btn" data-report-client="${c.id}" title="Reporte / Compartir por WhatsApp">${waIconSvg()}</button>
-          <div class="arrow">›</div>
-        </div>
-      </div>`;
-    }).join("");
+/* ----- Listado de pago ----- */
+function populatePaySelectors(){
+  const ms = $("#payMonth"), ys = $("#payYear");
+  if (!ms.options.length){
+    ms.innerHTML = MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+    const thisYear = new Date().getFullYear();
+    ys.innerHTML = [thisYear-1, thisYear, thisYear+1].map(y=>`<option value="${y}">${y}</option>`).join("");
+    const c = lastClosedCycle();
+    ms.value = c.month;
+    ys.value = c.year;
   }
+}
+function statusPill(code, extraClass){
+  const text = { paid:"Pagado", pending:"Pendiente", overdue:"Pendiente", open:"En curso", none:"Sin cobros" }[code];
+  return `<span class="pill ${code} ${extraClass||''}">${text}</span>`;
+}
+function renderPayView(){
+  populatePaySelectors();
+  const month = parseInt($("#payMonth").value);
+  const year = parseInt($("#payYear").value);
+  const clients = getClients();
+  const items = clients.map(c => ({ c, st: cycleStatus(c.id, year, month) }));
+  const order = { overdue:0, pending:1, open:2, paid:3, none:4 };
+  items.sort((a,b) => order[a.st.code] - order[b.st.code] || a.c.name.localeCompare(b.c.name, "es", { sensitivity:"base" }));
+
+  const due = cycleDueDate(year, month);
+  $("#payCycleNote").innerHTML = `Ciclo ${cycleLabel(year, month)}<br>Plazo de pago: hasta el ${formatDate(due)}. Pasada esa fecha, lo impago se suma al ciclo siguiente.`;
+
+  const paidN = items.filter(i => i.st.code === "paid").length;
+  const pendN = items.filter(i => i.st.code === "pending" || i.st.code === "overdue").length;
+  $("#payCount").textContent = `${paidN} pagados · ${pendN} pendientes`;
+
+  const list = $("#payList");
+  if (!clients.length){
+    list.innerHTML = `<div class="empty"><p>Creá clientes en la pestaña "Clientes" para ver el listado de pago.</p></div>`;
+    return;
+  }
+  const next = nextCycle(year, month);
+  list.innerHTML = items.map(({ c, st }) => {
+    let hint = "";
+    if (st.code === "overdue") hint = `Plazo vencido · se suma a ${cycleName(next.year, next.month)}`;
+    else if (st.code === "pending") hint = st.daysLeft === 0 ? "Vence hoy" : `Vence en ${st.daysLeft} día${st.daysLeft===1?'':'s'}`;
+    else if (st.info.carry.amount && st.code !== "none") hint = `Incluye saldo de ${cycleName(st.info.carry.from.year, st.info.carry.from.month)}`;
+    return `
+    <div class="client-row" data-pay-client="${c.id}">
+      <div style="min-width:0;">
+        <div class="name">${escapeHtml(c.name)}</div>
+        ${hint ? `<div class="meta">${escapeHtml(hint)}</div>` : ''}
+      </div>
+      ${statusPill(st.code, 'status-pill')}
+    </div>`;
+  }).join("");
 }
 
 function populateReportSelectors(){
@@ -684,10 +980,10 @@ function renderReportView(){
   content.innerHTML = cycleNote + `
     <div class="card" style="overflow-x:auto;">
       <table class="report">
-        <thead><tr><th>Cliente</th><th style="text-align:right">Promos</th><th style="text-align:right">Unidades</th><th style="text-align:right">Total</th></tr></thead>
+        <thead><tr><th>Cliente</th><th style="text-align:right">Promos</th><th style="text-align:right">Unid.</th><th style="text-align:right">Saldo ant.</th><th style="text-align:right">Total</th></tr></thead>
         <tbody>
-          ${rows.map(r => `<tr><td>${escapeHtml(r.name)}</td><td class="num">${money(r.promoTotal)}</td><td class="num">${money(r.unitTotal)}</td><td class="num">${money(r.total)}</td></tr>`).join("")}
-          <tr class="totalrow"><td>Total general</td><td class="num">${money(grand.promo)}</td><td class="num">${money(grand.unit)}</td><td class="num">${money(grand.total)}</td></tr>
+          ${rows.map(r => `<tr><td>${escapeHtml(r.name)}</td><td class="num">${money(r.promoTotal)}</td><td class="num">${money(r.unitTotal)}</td><td class="num">${money(r.carry)}</td><td class="num">${money(r.total)}</td></tr>`).join("")}
+          <tr class="totalrow"><td>Total general</td><td class="num">${money(grand.promo)}</td><td class="num">${money(grand.unit)}</td><td class="num">${money(grand.carry)}</td><td class="num">${money(grand.total)}</td></tr>
         </tbody>
       </table>
     </div>
@@ -697,6 +993,7 @@ function renderReportView(){
 function renderClientsView(){
   const clients = getClients();
   $("#clientsTotalCount").textContent = clients.length;
+  $("#defaultUnitPrice").value = getSetting("unit_price") || "";
   const list = $("#clientsManageList");
   if (!clients.length){
     list.innerHTML = `<div class="empty"><div class="claw"><svg viewBox="0 0 46 34"><g stroke="#b7ff39" stroke-width="6" stroke-linecap="round"><line x1="4" y1="4" x2="16" y2="30"/><line x1="17" y1="4" x2="29" y2="30"/><line x1="30" y1="4" x2="42" y2="30"/></g></svg></div><p>Todavía no creaste clientes. Ingresá un nombre arriba y tocá "Crear".</p></div>`;
@@ -718,20 +1015,17 @@ function renderClientsView(){
 }
 
 function renderAll(){
-  renderTopBadge();
-  renderDueBanner();
+  clearCache();
   renderTodayLabel();
+  renderTopBadge();
+  if (!db) return;
+  renderDueBanner();
   renderPromosView();
-  renderUnitsView();
+  renderPayView();
   renderReportView();
   renderClientsView();
 }
 
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function formatDate(iso){
-  const d = new Date(iso + "T00:00:00");
-  return d.toLocaleDateString("es-CL", { day:'2-digit', month:'short' });
-}
 function waIconSvg(){
   return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.71.45 3.38 1.3 4.85L2 22l5.35-1.4a9.9 9.9 0 0 0 4.69 1.19h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.18.83.85-3.1-.2-.32a8.19 8.19 0 0 1-1.26-4.39c0-4.53 3.69-8.22 8.22-8.22 2.2 0 4.26.86 5.81 2.41a8.16 8.16 0 0 1 2.41 5.81c0 4.53-3.69 8.22-8.22 8.22Zm4.5-6.16c-.25-.12-1.46-.72-1.68-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.96-.14.16-.29.18-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.45-1.37-1.7-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.83-.2-.48-.4-.42-.56-.42h-.48c-.16 0-.43.06-.65.31-.23.25-.85.83-.85 2.02s.87 2.35 1 2.51c.12.16 1.71 2.61 4.15 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.08.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>`;
 }
@@ -739,14 +1033,34 @@ function pencilIconSvg(){
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
 }
 
-/* ---------------- Navigation ---------------- */
+/* ---------------- Navegación ---------------- */
+function isAdmin(){ return !!(profile && profile.role === "admin"); }
+function applyRoleUI(){
+  const hasData = !!activeUid;
+  $all("nav.tabbar button").forEach(b => {
+    const show = b.dataset.view === "users" ? isAdmin() : hasData;
+    b.style.display = show ? "flex" : "none";
+  });
+  const banner = $("#adminBanner");
+  if (isAdmin() && hasData){
+    $("#adminBannerName").textContent = "Editando: " + (activeName || "usuario");
+    banner.style.display = "flex";
+  } else {
+    banner.style.display = "none";
+  }
+  renderDueBanner();
+}
 function switchView(view){
+  if (view === "users" && !isAdmin()) view = "promos";
+  if (view !== "users" && !activeUid) view = isAdmin() ? "users" : "promos";
   currentView = view;
-  ["promos","units","report","clients"].forEach(v => {
+  ["promos","pay","report","clients","users"].forEach(v => {
     $("#view-"+v).style.display = (v===view) ? "block" : "none";
   });
   $all("nav.tabbar button").forEach(b => b.classList.toggle("active", b.dataset.view===view));
-  $("#fabBtn").style.display = (view==="clients" || view==="report") ? "none" : "flex";
+  $("#fabBtn").style.display = (view==="promos") ? "flex" : "none";
+  if (view === "users") renderUsersView();
+  if (view === "pay" && db) renderPayView();
 }
 $all("nav.tabbar button").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
 
@@ -755,9 +1069,7 @@ function openSheet(html){
   $("#sheetContent").innerHTML = `<div class="sheet-handle"></div>${html}`;
   $("#overlay").classList.add("show");
 }
-function closeSheet(){
-  $("#overlay").classList.remove("show");
-}
+function closeSheet(){ $("#overlay").classList.remove("show"); }
 $("#overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") closeSheet(); });
 
 function openChargeSheet(clientId, type){
@@ -881,8 +1193,7 @@ function openEditPhoneSheet(clientId){
     <button class="btn btn-primary btn-block" id="savePhoneBtn">Guardar</button>
   `);
   $("#savePhoneBtn").addEventListener("click", async () => {
-    const val = $("#editPhoneInput").value.trim();
-    updateClientPhone(clientId, val);
+    updateClientPhone(clientId, $("#editPhoneInput").value.trim());
     await persist();
     closeSheet();
     renderAll();
@@ -890,8 +1201,69 @@ function openEditPhoneSheet(clientId){
   });
 }
 
+/* ---------------- Detalle de pago de un cliente ---------------- */
+function openPaySheet(clientId, year, month){
+  const client = q(`SELECT * FROM clients WHERE id=?`, [clientId])[0];
+  if (!client) return;
+  const st = cycleStatus(clientId, year, month);
+  const info = st.info;
+  const notes = [];
+  if (info.carry.amount){
+    notes.push(`<div class="note warn">Incluye ${money(info.carry.amount)} que no pagó de ${cycleName(info.carry.from.year, info.carry.from.month)}.</div>`);
+  }
+  if (st.code === "overdue"){
+    const n = nextCycle(year, month);
+    notes.push(`<div class="note bad">Pasó el plazo (${formatDate(cycleDueDate(year, month))}). Este saldo se suma al ciclo de ${cycleName(n.year, n.month)} mientras siga impago.</div>`);
+  } else if (st.code === "pending"){
+    notes.push(`<div class="note">Plazo de pago hasta el ${formatDate(cycleDueDate(year, month))}. Después se suma al ciclo siguiente.</div>`);
+  } else if (st.code === "open"){
+    notes.push(`<div class="note">Este ciclo todavía no cierra (cierra el ${formatDate(cycleEnd(year, month))}).</div>`);
+  }
+
+  openSheet(`
+    <h2>${escapeHtml(client.name)}</h2>
+    <div class="sub">Ciclo ${cycleName(year, month)} · ${cycleLabel(year, month)}</div>
+    <div class="card">
+      <div class="line"><span class="lbl">Promociones</span><span class="val">${money(info.own.promo)}</span></div>
+      <div class="line"><span class="lbl">Unidades</span><span class="val">${money(info.own.unit)}</span></div>
+      ${info.carry.amount ? `<div class="line"><span class="lbl">Saldo ${cycleName(info.carry.from.year, info.carry.from.month)}</span><span class="val">${money(info.carry.amount)}</span></div>` : ''}
+      <div class="total-line"><span class="lbl">Total a pagar</span><span class="val">${money(info.total)}</span></div>
+    </div>
+    <div style="margin-bottom:6px;">${statusPill(st.code)}</div>
+    ${notes.join("")}
+    ${st.code === "none" ? '' : `<button class="btn ${st.code==='paid' ? 'btn-ghost' : 'btn-primary'} btn-block" id="payToggleBtn" style="margin-top:10px;">${st.code==='paid' ? 'Marcar como pendiente' : '✔ Marcar como pagado'}</button>`}
+    <button class="btn btn-whatsapp btn-block" id="payDetailBtn" style="margin-top:8px;">Ver detalle / enviar</button>
+  `);
+  const tb = $("#payToggleBtn");
+  if (tb) tb.addEventListener("click", async () => {
+    setPaid(clientId, year, month, st.code !== "paid");
+    await persist();
+    closeSheet();
+    renderAll();
+    toast(st.code === "paid" ? "Marcado como pendiente" : "Marcado como pagado ✅");
+  });
+  $("#payDetailBtn").addEventListener("click", () => openClientReportSheet(clientId, year, month));
+}
+
 /* ---------------- Reporte individual + compartir por WhatsApp ---------------- */
-function openClientReportSheet(clientId){
+/* Pie de página (copyright + contacto del desarrollador) para reportes */
+const DEV_NAME = "Iván Cid";
+const DEV_EMAIL = "ict.asys@gmail.com";
+function copyrightText(){ return `© ${new Date().getFullYear()} Monster. Todos los derechos reservados.`; }
+function contactText(){ return `Desarrollo y soporte: ${DEV_NAME} · ${DEV_EMAIL}`; }
+function pdfFooter(doc, label){
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(110, 122, 112);
+  doc.text(label, 105, 282, { align: "center" });
+  doc.setFontSize(7);
+  doc.text(copyrightText(), 105, 287, { align: "center" });
+  doc.text(contactText(), 105, 291, { align: "center" });
+}
+function carryLine(carry){
+  return `Saldo de ${cycleName(carry.from.year, carry.from.month)} (no pagado): ${money(carry.amount)}`;
+}
+function openClientReportSheet(clientId, preYear, preMonth){
   const client = q(`SELECT * FROM clients WHERE id=?`, [clientId])[0];
   if (!client) return;
 
@@ -917,8 +1289,8 @@ function openClientReportSheet(clientId){
   const thisYear = new Date().getFullYear();
   ys.innerHTML = [thisYear-1, thisYear, thisYear+1].map(y=>`<option value="${y}">${y}</option>`).join("");
   const cyc = currentCycle();
-  ms.value = cyc.month;
-  ys.value = cyc.year;
+  ms.value = preMonth || cyc.month;
+  ys.value = preYear || cyc.year;
 
   function updatePreview(){
     const month = parseInt(ms.value), year = parseInt(ys.value);
@@ -934,9 +1306,15 @@ function openClientReportSheet(clientId){
         return `${formatDate(s.date)}  ${tipo}  ${money(s.total)}`;
       }),
       detail.sales.length ? `` : `(Sin cobros registrados este ciclo)`,
+      ...(detail.carry.amount ? [carryLine(detail.carry)] : []),
       `Promos: ${money(detail.promoTotal)}`,
       `Unidades: ${money(detail.unitTotal)}`,
-      `*Total a pagar: ${money(detail.total)}*`
+      `*Total a pagar: ${money(detail.total)}*`,
+      ...(detail.status === 'paid' ? [`✅ Pagado`] : []),
+      ``,
+      `—`,
+      copyrightText(),
+      contactText()
     ];
     $("#crPreview").textContent = lines.join("\n");
   }
@@ -949,7 +1327,8 @@ function openClientReportSheet(clientId){
 }
 
 function buildClientReportPDF(clientId, year, month){
-  const { client, sales, promoTotal, unitTotal, total } = clientMonthlyDetail(clientId, year, month);
+  const detail = clientMonthlyDetail(clientId, year, month);
+  const { client, sales, promoTotal, unitTotal, carry, total } = detail;
   const monthName = MONTHS[month - 1];
 
   const { jsPDF } = window.jspdf;
@@ -996,16 +1375,19 @@ function buildClientReportPDF(clientId, year, month){
     doc.text(value, x + 5, 61);
   });
 
+  const body = [];
+  if (carry.amount) body.push(["—", `Saldo sin pagar de ${cycleName(carry.from.year, carry.from.month)}`, money(carry.amount)]);
+  sales.forEach(s => body.push([
+    formatDate(s.date),
+    s.type === 'promo' ? `Promo (${s.promo_label||''}) x${s.quantity}` : `Unidad x${s.quantity}`,
+    money(s.total)
+  ]));
+  if (!body.length) body.push(["—", "Sin cobros registrados este ciclo", "—"]);
+
   doc.autoTable({
     startY: 74,
     head: [["Fecha", "Detalle", "Total"]],
-    body: sales.length
-      ? sales.map(s => [
-          formatDate(s.date),
-          s.type === 'promo' ? `Promo (${s.promo_label||''}) x${s.quantity}` : `Unidad x${s.quantity}`,
-          money(s.total)
-        ])
-      : [["—", "Sin cobros registrados este mes", "—"]],
+    body,
     styles: {
       font: "helvetica", fontSize: 10, cellPadding: 4,
       textColor: [238, 242, 234], fillColor: [20, 24, 21],
@@ -1022,32 +1404,36 @@ function buildClientReportPDF(clientId, year, month){
   doc.setFont("helvetica", "bold");
   doc.setTextColor(183, 255, 57);
   doc.text(`Total a pagar: ${money(total)}`, 15, finalY);
+  if (detail.status === 'paid'){
+    doc.setFontSize(10);
+    doc.text("PAGADO", 15, finalY + 7);
+  }
 
-  doc.setFontSize(8);
-  doc.setTextColor(60, 70, 62);
-  doc.text(`Monster Vendedor · ${client.name} · ${monthName} ${year}`, 105, 290, { align: "center" });
+  pdfFooter(doc, `Monster Vendedor · ${client.name} · ${monthName} ${year}`);
 
-  return { doc, client, monthName, total, promoTotal, unitTotal };
+  return { doc, client, monthName, detail };
 }
 
-function buildWhatsappText(client, monthName, year, promoTotal, unitTotal, total){
+function buildWhatsappText(client, monthName, year, d){
   return `Hola ${client.name}! 👋 Te paso el resumen de *${monthName} ${year}*.\n\n`
-    + `Promos: ${money(promoTotal)}\nUnidades: ${money(unitTotal)}\n*Total a pagar: ${money(total)}*\n\n`
-    + `Cualquier duda me avisás. ¡Gracias!`;
+    + `Promos: ${money(d.promoTotal)}\nUnidades: ${money(d.unitTotal)}\n`
+    + (d.carry.amount ? `${carryLine(d.carry)}\n` : '')
+    + `*Total a pagar: ${money(d.total)}*\n\n`
+    + `Cualquier duda me avisás. ¡Gracias!\n\n`
+    + `—\n${copyrightText()}\n${contactText()}`;
 }
 
 function downloadClientReportPDF(clientId, year, month){
-  const { doc, client, monthName } = buildClientReportPDF(clientId, year, month);
+  const { doc, client } = buildClientReportPDF(clientId, year, month);
   doc.save(`cobro-${client.name.replace(/\s+/g,'_')}-${year}-${String(month).padStart(2,'0')}.pdf`);
   toast("PDF descargado");
 }
 
 async function shareClientReport(clientId, year, month){
-  const { doc, client, monthName, total, promoTotal, unitTotal } = buildClientReportPDF(clientId, year, month);
+  const { doc, client, monthName, detail } = buildClientReportPDF(clientId, year, month);
   const fileName = `cobro-${client.name.replace(/\s+/g,'_')}-${year}-${String(month).padStart(2,'0')}.pdf`;
-  const text = buildWhatsappText(client, monthName, year, promoTotal, unitTotal, total);
+  const text = buildWhatsappText(client, monthName, year, detail);
 
-  // Guardamos el teléfono ingresado en el sheet, si corresponde
   const phoneInput = $("#crPhone");
   if (phoneInput && phoneInput.value.trim() && !client.phone){
     updateClientPhone(clientId, phoneInput.value.trim());
@@ -1059,15 +1445,11 @@ async function shareClientReport(clientId, year, month){
     const blob = doc.output('blob');
     const file = new File([blob], fileName, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })){
-      await navigator.share({
-        files: [file],
-        title: `Cobro ${monthName} ${year} - ${client.name}`,
-        text
-      });
+      await navigator.share({ files: [file], title: `Cobro ${monthName} ${year} - ${client.name}`, text });
       shared = true;
     }
   } catch(err){
-    if (err && err.name === 'AbortError'){ return; } // el usuario canceló el share
+    if (err && err.name === 'AbortError'){ return; }
   }
 
   if (shared){
@@ -1076,7 +1458,6 @@ async function shareClientReport(clientId, year, month){
     return;
   }
 
-  // Fallback (ej. desktop sin Web Share API): descarga el PDF y abre WhatsApp con el texto listo
   doc.save(fileName);
   const phone = (client.phone || (phoneInput ? phoneInput.value.trim() : '')).replace(/\D/g,'');
   const waUrl = phone
@@ -1087,7 +1468,241 @@ async function shareClientReport(clientId, year, month){
   toast("PDF descargado. Adjuntalo en WhatsApp que ya se abrió con el mensaje");
 }
 
-/* ---------------- Event delegation ---------------- */
+/* ---------------- Administración de usuarios ---------------- */
+function getSecondaryAuth(){
+  if (!secondaryApp){
+    try { secondaryApp = firebase.app("secondary"); }
+    catch(e){ secondaryApp = firebase.initializeApp(firebaseConfig, "secondary"); }
+  }
+  return secondaryApp.auth();
+}
+async function adminCreateUser(username, password, displayName, copyLegacy){
+  const sec = getSecondaryAuth();
+  const cred = await sec.createUserWithEmailAndPassword(usernameToEmail(username), password);
+  const uid = cred.user.uid;
+  try { await sec.signOut(); } catch(e){}
+  await fbDb.collection("users").doc(uid).set({
+    username, displayName: displayName || username, role: "user", disabled: false,
+    createdAt: new Date().toISOString()
+  });
+  if (copyLegacy){
+    const snap = await fbDb.collection("backups").doc("main").get();
+    if (snap.exists) await fbDb.collection("backups").doc(uid).set(snap.data());
+  }
+  return uid;
+}
+
+async function renderUsersView(){
+  if (!isAdmin()) return;
+  const list = $("#usersList");
+  list.innerHTML = `<div class="empty"><p>Cargando…</p></div>`;
+  try {
+    const snap = await withTimeout(fbDb.collection("users").get(), 8000);
+    usersCache = {};
+    snap.forEach(d => { usersCache[d.id] = d.data(); });
+  } catch(e){
+    console.warn(e);
+    list.innerHTML = `<div class="empty"><p>No se pudo cargar la lista (sin conexión o reglas de Firestore sin publicar).</p></div>`;
+    return;
+  }
+  const arr = Object.entries(usersCache).sort((a,b) =>
+    (a[1].displayName || a[1].username || "").localeCompare(b[1].displayName || b[1].username || "", "es", { sensitivity:"base" }));
+  $("#usersCount").textContent = arr.length;
+  list.innerHTML = arr.map(([uid, u]) => {
+    const roleTxt = u.role === "admin" ? "Administrador" : "Usuario";
+    const isSelf = profile && uid === profile.uid;
+    return `
+    <div class="client-row" style="cursor:default;">
+      <div style="min-width:0;">
+        <div class="name">${escapeHtml(u.displayName || u.username)}${isSelf ? ' (tú)' : ''}</div>
+        <div class="meta">@${escapeHtml(u.username)} · ${roleTxt}${u.disabled ? ' · <span style="color:var(--red)">Desactivado</span>' : ''}</div>
+      </div>
+      <div class="row-actions">
+        ${u.role === "admin" ? '' : `
+          <button class="btn btn-primary btn-sm" data-open-user="${uid}">Datos</button>
+          <button class="btn ${u.disabled ? 'btn-ghost' : 'btn-danger'} btn-sm" data-toggle-user="${uid}">${u.disabled ? 'Activar' : 'Desactivar'}</button>
+        `}
+      </div>
+    </div>`;
+  }).join("") || `<div class="empty"><p>No hay usuarios.</p></div>`;
+}
+
+async function adminOpenUser(uid){
+  const u = usersCache[uid];
+  if (!u) return;
+  toast("Cargando datos…", 2500);
+  const ok = await enterData(uid, u.displayName || u.username, { forceCloud: true });
+  if (ok) switchView("promos");
+}
+async function showAdminHome(){
+  activeUid = null;
+  activeName = "";
+  if (db){ try { db.close(); } catch(e){} db = null; }
+  applyRoleUI();
+  renderAll();
+  switchView("users");
+}
+
+/* ---------------- Cuenta ---------------- */
+function openAccountSheet(){
+  if (!profile) return;
+  openSheet(`
+    <h2>${escapeHtml(profile.displayName || profile.username)}</h2>
+    <div class="sub">@${escapeHtml(profile.username)} · ${isAdmin() ? 'Administrador' : 'Usuario'}</div>
+    <label class="field-label">Nueva contraseña</label>
+    <input type="password" id="accNewPass" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+    <button class="btn btn-ghost btn-block" id="accChangePassBtn">Cambiar mi contraseña</button>
+    <button class="btn btn-danger btn-block" id="accLogoutBtn" style="margin-top:10px;">Cerrar sesión</button>
+  `);
+  $("#accChangePassBtn").addEventListener("click", async () => {
+    const p = $("#accNewPass").value;
+    if (p.length < 6){ toast("Mínimo 6 caracteres"); return; }
+    try {
+      await fbAuth.currentUser.updatePassword(p);
+      closeSheet();
+      toast("Contraseña actualizada ✅");
+    } catch(e){ toast(authErrorMsg(e), 3000); }
+  });
+  $("#accLogoutBtn").addEventListener("click", async () => {
+    closeSheet();
+    await fbAuth.signOut();
+  });
+}
+
+/* ---------------- Pantalla de login ---------------- */
+function setAuthError(msg){ $("#authError").textContent = msg || ""; }
+function showAuthLoading(msg){
+  $("#authLoading").textContent = msg || "Cargando…";
+  $("#authLoading").style.display = "block";
+  $("#authForm").style.display = "none";
+}
+async function isSetupDone(){
+  try {
+    const s = await withTimeout(fbDb.collection("meta").doc("setup").get(), 8000);
+    return s.exists;
+  } catch(e){ console.warn(e); return true; }
+}
+async function showAuthScreen(){
+  profile = null; activeUid = null; activeName = "";
+  if (db){ try { db.close(); } catch(e){} db = null; }
+  closeSheet();
+  document.body.classList.remove("authed");
+  showAuthLoading("Cargando…");
+  setupMode = !(await isSetupDone());
+  $("#authSub").textContent = setupMode ? "Primera configuración: creá el usuario administrador" : "Ingresá con tu usuario";
+  $("#authSubmit").textContent = setupMode ? "Crear administrador" : "Ingresar";
+  $("#authPass2").style.display = setupMode ? "block" : "none";
+  $("#authPass").autocomplete = setupMode ? "new-password" : "current-password";
+  $("#authPass").value = "";
+  $("#authPass2").value = "";
+  $("#authLoading").style.display = "none";
+  $("#authForm").style.display = "block";
+  setAuthError(pendingAuthMsg);
+  pendingAuthMsg = "";
+}
+
+$("#authForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const username = cleanUsername($("#authUser").value);
+  const pass = $("#authPass").value;
+  setAuthError("");
+  if (!validUsername(username)){ setAuthError("Usuario: 3 a 30 caracteres (letras, números, . _ -)"); return; }
+  if (!pass){ setAuthError("Ingresá tu contraseña"); return; }
+  const btn = $("#authSubmit");
+  btn.disabled = true;
+  try {
+    if (setupMode){
+      if (pass.length < 6){ setAuthError("La contraseña debe tener al menos 6 caracteres"); return; }
+      if (pass !== $("#authPass2").value){ setAuthError("Las contraseñas no coinciden"); return; }
+      settingUp = true;
+      const cred = await fbAuth.createUserWithEmailAndPassword(usernameToEmail(username), pass);
+      try {
+        const batch = fbDb.batch();
+        batch.set(fbDb.collection("users").doc(cred.user.uid), {
+          username, displayName: username, role: "admin", disabled: false, createdAt: new Date().toISOString()
+        });
+        batch.set(fbDb.collection("meta").doc("setup"), { done: true, by: cred.user.uid, at: new Date().toISOString() });
+        await batch.commit();
+      } catch(err){
+        try { await cred.user.delete(); } catch(e2){}
+        throw err;
+      }
+      settingUp = false;
+      await onSignedIn(cred.user);
+    } else {
+      await fbAuth.signInWithEmailAndPassword(usernameToEmail(username), pass);
+      // onAuthStateChanged continúa el flujo
+    }
+  } catch(err){
+    settingUp = false;
+    setAuthError(authErrorMsg(err));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ---------------- Flujo de sesión ---------------- */
+async function enterData(uid, name, opts){
+  const res = await loadDataFor(uid, opts);
+  if (!res.ok) return false;
+  activeUid = uid;
+  activeName = name;
+  applyRoleUI();
+  clearCache();
+  renderAll();
+  if (res.restored && !isAdmin()) toast("Datos sincronizados desde la nube ☁️");
+  return true;
+}
+
+let signingIn = false;
+async function onSignedIn(user){
+  if (signingIn) return;
+  signingIn = true;
+  try {
+    showAuthLoading("Cargando tus datos…");
+    let prof = null, missing = false;
+    try {
+      const snap = await withTimeout(fbDb.collection("users").doc(user.uid).get(), 8000);
+      if (snap.exists){
+        prof = snap.data();
+        try { localStorage.setItem("monster_profile_" + user.uid, JSON.stringify(prof)); } catch(e){}
+      } else { missing = true; }
+    } catch(e){
+      try { prof = JSON.parse(localStorage.getItem("monster_profile_" + user.uid) || "null"); } catch(e2){}
+    }
+    if (!prof){
+      pendingAuthMsg = missing
+        ? "Tu cuenta no tiene perfil. Pedile al administrador que la cree."
+        : "No se pudo verificar tu cuenta. Conectate a internet para ingresar.";
+      await fbAuth.signOut();
+      return;
+    }
+    if (prof.disabled){
+      pendingAuthMsg = "Usuario desactivado. Contactá al administrador.";
+      await fbAuth.signOut();
+      return;
+    }
+    profile = { uid: user.uid, username: prof.username, displayName: prof.displayName, role: prof.role };
+
+    if (profile.role === "admin"){
+      await showAdminHome();
+    } else {
+      const ok = await enterData(profile.uid, profile.displayName || profile.username);
+      if (!ok) { pendingAuthMsg = "No se pudieron cargar tus datos."; await fbAuth.signOut(); return; }
+      switchView("promos");
+    }
+    document.body.classList.add("authed");
+    checkBackupReminderNow();
+  } catch(e){
+    console.warn(e);
+    pendingAuthMsg = authErrorMsg(e);
+    try { await fbAuth.signOut(); } catch(e2){}
+  } finally {
+    signingIn = false;
+  }
+}
+
+/* ---------------- Eventos ---------------- */
 document.body.addEventListener("click", async (e) => {
   const editPhoneBtn = e.target.closest("[data-edit-phone]");
   if (editPhoneBtn){
@@ -1099,6 +1714,11 @@ document.body.addEventListener("click", async (e) => {
   if (reportBtn){
     e.stopPropagation();
     openClientReportSheet(parseInt(reportBtn.dataset.reportClient));
+    return;
+  }
+  const payRow = e.target.closest("[data-pay-client]");
+  if (payRow){
+    openPaySheet(parseInt(payRow.dataset.payClient), parseInt($("#payYear").value), parseInt($("#payMonth").value));
     return;
   }
   const clientRow = e.target.closest(".client-row[data-client]");
@@ -1126,13 +1746,52 @@ document.body.addEventListener("click", async (e) => {
     }
     return;
   }
+  const openUser = e.target.closest("[data-open-user]");
+  if (openUser){ adminOpenUser(openUser.dataset.openUser); return; }
+  const toggleUser = e.target.closest("[data-toggle-user]");
+  if (toggleUser){
+    const uid = toggleUser.dataset.toggleUser;
+    const u = usersCache[uid];
+    if (!u) return;
+    const msg = u.disabled ? `¿Activar a ${u.displayName || u.username}?` : `¿Desactivar a ${u.displayName || u.username}? No podrá ingresar hasta que lo actives.`;
+    if (!confirm(msg)) return;
+    try {
+      await fbDb.collection("users").doc(uid).update({ disabled: !u.disabled });
+      toast(u.disabled ? "Usuario activado" : "Usuario desactivado");
+      renderUsersView();
+    } catch(err){ toast(authErrorMsg(err), 3000); }
+    return;
+  }
+});
+
+$("#accountBtn").addEventListener("click", openAccountSheet);
+$("#adminBackBtn").addEventListener("click", showAdminHome);
+
+$("#createUserBtn").addEventListener("click", async () => {
+  const display = $("#newUserDisplay").value.trim();
+  const username = cleanUsername($("#newUserName").value);
+  const pass = $("#newUserPass").value;
+  if (!validUsername(username)){ toast("Usuario: 3 a 30 caracteres (letras, números, . _ -)", 3000); return; }
+  if (pass.length < 6){ toast("La contraseña debe tener al menos 6 caracteres", 3000); return; }
+  const btn = $("#createUserBtn");
+  btn.disabled = true;
+  try {
+    await adminCreateUser(username, pass, display, $("#newUserCopyLegacy").checked);
+    $("#newUserDisplay").value = "";
+    $("#newUserName").value = "";
+    $("#newUserPass").value = "";
+    $("#newUserCopyLegacy").checked = false;
+    toast("Usuario creado ✅");
+    renderUsersView();
+  } catch(err){
+    toast(authErrorMsg(err), 3500);
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 $("#newPromoBtn").addEventListener("click", openNewPromoSheet);
-$("#fabBtn").addEventListener("click", () => {
-  if (currentView === "promos") openNewPromoSheet();
-  else switchView("clients");
-});
+$("#fabBtn").addEventListener("click", () => { if (currentView === "promos") openNewPromoSheet(); });
 
 $("#addClientBtn").addEventListener("click", async () => {
   const input = $("#newClientName");
@@ -1155,6 +1814,8 @@ $("#saveUnitPriceBtn").addEventListener("click", async () => {
   toast("Precio guardado");
 });
 
+$("#payMonth").addEventListener("change", renderPayView);
+$("#payYear").addEventListener("change", renderPayView);
 $("#reportMonth").addEventListener("change", renderReportView);
 $("#reportYear").addEventListener("change", renderReportView);
 
@@ -1163,15 +1824,14 @@ $("#downloadPdfBtn").addEventListener("click", () => {
   const year = parseInt($("#reportYear").value);
   const { rows, grand } = monthlyReport(year, month);
   const monthName = MONTHS[month - 1];
+  const { start, end } = cycleRange(year, month);
 
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
-  // ---- Fondo oscuro ----
   doc.setFillColor(11, 14, 12);
   doc.rect(0, 0, 210, 297, "F");
 
-  // ---- Garra decorativa (3 líneas diagonales) ----
   doc.setDrawColor(183, 255, 57);
   doc.setLineWidth(2.5);
   const clawX = 15, clawY = 14;
@@ -1179,7 +1839,6 @@ $("#downloadPdfBtn").addEventListener("click", () => {
     doc.line(clawX+x1, clawY+y1, clawX+x2, clawY+y2);
   });
 
-  // ---- Título ----
   doc.setFont("helvetica", "bold");
   doc.setFontSize(20);
   doc.setTextColor(183, 255, 57);
@@ -1195,7 +1854,6 @@ $("#downloadPdfBtn").addEventListener("click", () => {
   doc.setLineWidth(0.4);
   doc.line(15, 38, 195, 38);
 
-  // ---- Resumen de totales (tarjetas) ----
   const cards = [
     { label: "Total Promociones", value: money(grand.promo), x: 15 },
     { label: "Total Unidades",    value: money(grand.unit),  x: 80  },
@@ -1213,41 +1871,26 @@ $("#downloadPdfBtn").addEventListener("click", () => {
     doc.text(value, x + 5, 59);
   });
 
-  // ---- Tabla por cliente ----
   doc.autoTable({
     startY: 72,
-    head: [["Cliente", "Promociones", "Unidades", "Total"]],
+    head: [["Cliente", "Promociones", "Unidades", "Saldo anterior", "Total"]],
     body: [
-      ...rows.map(r => [r.name, money(r.promoTotal), money(r.unitTotal), money(r.total)]),
-      ["TOTAL GENERAL", money(grand.promo), money(grand.unit), money(grand.total)],
+      ...rows.map(r => [r.name, money(r.promoTotal), money(r.unitTotal), money(r.carry), money(r.total)]),
+      ["TOTAL GENERAL", money(grand.promo), money(grand.unit), money(grand.carry), money(grand.total)],
     ],
     styles: {
-      font: "helvetica",
-      fontSize: 10,
-      cellPadding: 4,
-      textColor: [238, 242, 234],
-      fillColor: [20, 24, 21],
-      lineColor: [38, 46, 39],
-      lineWidth: 0.3,
+      font: "helvetica", fontSize: 10, cellPadding: 4,
+      textColor: [238, 242, 234], fillColor: [20, 24, 21],
+      lineColor: [38, 46, 39], lineWidth: 0.3,
     },
-    headStyles: {
-      fillColor: [27, 33, 28],
-      textColor: [154, 167, 154],
-      fontStyle: "bold",
-      fontSize: 9,
-    },
-    foot: [],
+    headStyles: { fillColor: [27, 33, 28], textColor: [154, 167, 154], fontStyle: "bold", fontSize: 9 },
     didParseCell(data) {
-      // Fila de total al final resaltada en lima
       if (data.row.index === rows.length) {
         data.cell.styles.textColor = [183, 255, 57];
         data.cell.styles.fontStyle = "bold";
         data.cell.styles.fillColor = [27, 33, 28];
       }
-      // Columnas numéricas alineadas a la derecha
-      if (data.column.index > 0) {
-        data.cell.styles.halign = "right";
-      }
+      if (data.column.index > 0) data.cell.styles.halign = "right";
     },
     margin: { left: 15, right: 15 },
     alternateRowStyles: { fillColor: [17, 21, 18] },
@@ -1255,22 +1898,18 @@ $("#downloadPdfBtn").addEventListener("click", () => {
     tableLineWidth: 0.3,
   });
 
-  // ---- Detalle de ventas por cliente ----
   const finalY = doc.lastAutoTable.finalY + 10;
   doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(154, 167, 154);
-  doc.text("Detalle de ventas del mes", 15, finalY);
+  doc.text("Detalle de ventas del ciclo", 15, finalY);
 
-  const ym = `${year}-${String(month).padStart(2,'0')}`;
   let curY = finalY + 6;
-
   rows.forEach(r => {
     if (r.total === 0) return;
-    const sales = q(`SELECT * FROM sales WHERE client_id=? AND date LIKE ? ORDER BY date ASC`, [r.id, ym+'%']);
-    if (!sales.length) return;
+    const sales = q(`SELECT * FROM sales WHERE client_id=? AND date>=? AND date<? ORDER BY date ASC, id ASC`, [r.id, start, end]);
+    if (!sales.length && !r.carry) return;
 
-    // Chequeamos si necesitamos nueva página
     if (curY > 250) { doc.addPage(); doc.setFillColor(11,14,12); doc.rect(0,0,210,297,"F"); curY = 20; }
 
     doc.setFontSize(9);
@@ -1278,6 +1917,15 @@ $("#downloadPdfBtn").addEventListener("click", () => {
     doc.setTextColor(183, 255, 57);
     doc.text(r.name, 15, curY);
     curY += 5;
+
+    if (r.carry){
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(255, 184, 77);
+      doc.text(`Saldo sin pagar de ${cycleName(r.carryFrom.year, r.carryFrom.month)}`, 20, curY);
+      doc.text(money(r.carry), 185, curY, { align: "right" });
+      curY += 5;
+    }
 
     sales.forEach(s => {
       if (curY > 275) { doc.addPage(); doc.setFillColor(11,14,12); doc.rect(0,0,210,297,"F"); curY = 20; }
@@ -1293,41 +1941,24 @@ $("#downloadPdfBtn").addEventListener("click", () => {
     curY += 3;
   });
 
-  // ---- Pie de página ----
   const pageCount = doc.internal.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
-    doc.setFontSize(8);
-    doc.setTextColor(60, 70, 62);
-    doc.text(`Monster Vendedor · ${monthName} ${year} · Página ${i} de ${pageCount}`, 105, 290, { align: "center" });
+    pdfFooter(doc, `Monster Vendedor · ${monthName} ${year} · Página ${i} de ${pageCount}`);
   }
 
   doc.save(`reporte-monster-${year}-${String(month).padStart(2,'0')}.pdf`);
   toast("PDF descargado");
 });
 
-/* ---------------- Backup Export / Import ---------------- */
+/* ---------------- Backup Export / Import (manual) ---------------- */
 $("#exportBtn").addEventListener("click", () => {
-  const clients   = q(`SELECT * FROM clients`);
-  const promos    = q(`SELECT * FROM promotions`);
-  const sales     = q(`SELECT * FROM sales`);
-  const settings  = q(`SELECT * FROM settings`);
-
-  const backup = {
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    clients,
-    promotions: promos,
-    sales,
-    settings
-  };
-
+  const backup = buildBackupObject();
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement("a");
-  const fecha = new Date().toISOString().slice(0,10);
   a.href     = url;
-  a.download = `monster-backup-${fecha}.json`;
+  a.download = `monster-backup-${todayISO()}.json`;
   a.click();
   URL.revokeObjectURL(url);
   toast("Backup exportado");
@@ -1339,15 +1970,9 @@ $("#importFile").addEventListener("change", async (e) => {
 
   const text = await file.text();
   let backup;
-  try {
-    backup = JSON.parse(text);
-  } catch {
-    toast("Archivo inválido"); return;
-  }
+  try { backup = JSON.parse(text); } catch { toast("Archivo inválido"); return; }
 
-  if (!backup.clients || !backup.sales) {
-    toast("El archivo no es un backup válido"); return;
-  }
+  if (!backup.clients || !backup.sales) { toast("El archivo no es un backup válido"); return; }
 
   const ok = confirm(
     `Vas a restaurar un backup del ${backup.exportedAt ? backup.exportedAt.slice(0,10) : 'fecha desconocida'}.\n\n` +
@@ -1360,19 +1985,14 @@ $("#importFile").addEventListener("change", async (e) => {
   if (!ok) { e.target.value = ""; return; }
 
   restoreFromBackupObject(backup);
+  ensureDefaults();
   await persist();
   renderAll();
   e.target.value = "";
   toast(`Backup restaurado: ${backup.clients.length} clientes, ${backup.sales.length} cobros`);
 });
 
-/* ---------------- Recordatorio de backup (día 18) ----------------
-   Usa una IndexedDB chica y separada ("monster-reminder-meta") que
-   también lee/escribe el service worker, para no avisar dos veces en
-   el mismo ciclo. Si el navegador soporta Periodic Background Sync
-   (Chrome/Android con la app instalada y usada seguido), el aviso
-   puede aparecer aunque la app esté cerrada. Si no, igual se revisa
-   cada vez que se abre la app entre el día 17 y el 19. */
+/* ---------------- Recordatorio de backup (día 18) ---------------- */
 const REMINDER_DB = "monster-reminder-meta";
 function reminderDbOpen(){
   return new Promise((res, rej) => {
@@ -1383,18 +2003,18 @@ function reminderDbOpen(){
   });
 }
 async function reminderGet(key){
-  const db = await reminderDbOpen();
+  const d = await reminderDbOpen();
   return new Promise((res, rej) => {
-    const tx = db.transaction("kv", "readonly");
+    const tx = d.transaction("kv", "readonly");
     const r = tx.objectStore("kv").get(key);
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 }
 async function reminderSet(key, value){
-  const db = await reminderDbOpen();
+  const d = await reminderDbOpen();
   return new Promise((res, rej) => {
-    const tx = db.transaction("kv", "readwrite");
+    const tx = d.transaction("kv", "readwrite");
     tx.objectStore("kv").put(value, key);
     tx.oncomplete = () => res();
     tx.onerror = () => rej(tx.error);
@@ -1409,10 +2029,10 @@ function closingCycleKey(){
 async function checkBackupReminderNow(){
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   const day = new Date().getDate();
-  if (day < 17 || day > 19) return; // fuera de la ventana de aviso (17,18,19)
+  if (day < 17 || day > 19) return;
   const cycleKey = closingCycleKey();
   const last = await reminderGet("lastReminderCycle");
-  if (last === cycleKey) return; // ya se avisó en este ciclo
+  if (last === cycleKey) return;
   if ("serviceWorker" in navigator){
     const reg = await navigator.serviceWorker.ready;
     reg.showNotification("Monster — Recordatorio de backup", {
@@ -1455,16 +2075,21 @@ $("#enableReminderBtn").addEventListener("click", enableBackupReminders);
 
 /* ---------------- Boot ---------------- */
 (async function boot(){
-  await initDB();
-  switchView("promos");
-  renderAll();
-  if (window._restoredFromCloud){
-    toast("Datos restaurados automáticamente desde la nube ☁️");
-  }
+  renderTodayLabel();
   if ("serviceWorker" in navigator){
-    try { await navigator.serviceWorker.register("sw.js"); } catch(e){ console.warn("SW no registrado", e); }
+    navigator.serviceWorker.register("sw.js").catch(e => console.warn("SW no registrado", e));
   }
-  checkBackupReminderNow();
+  try {
+    SQL = await initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}` });
+  } catch(e){
+    showAuthLoading("No se pudo cargar la app. Revisá tu conexión y recargá.");
+    return;
+  }
+  fbAuth.onAuthStateChanged(async (user) => {
+    if (settingUp) return;
+    if (!user){ await showAuthScreen(); return; }
+    await onSignedIn(user);
+  });
 })();
 </script>
 </body>
