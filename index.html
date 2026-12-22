@@ -227,6 +227,7 @@
     <button class="btn btn-ghost btn-block" id="newPromoBtn" style="margin:6px 0 18px;">+ Nueva promoción</button>
 
     <div class="section-title"><h2>Registrar cobro a cliente</h2></div>
+    <input type="search" id="promoClientSearch" placeholder="Buscar cliente…" autocomplete="off" autocapitalize="none" spellcheck="false">
     <div id="promoClientList"></div>
   </section>
 
@@ -854,6 +855,9 @@ function renderTodayLabel(){
   $("#todayLabel").textContent = d.toLocaleDateString("es-CL", { weekday:'long', day:'numeric', month:'long' });
 }
 
+function normalizeSearch(t){
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
 function renderPromosView(){
   const promos = getPromotions();
   $("#promoCount").textContent = promos.length;
@@ -874,10 +878,14 @@ function renderPromosView(){
     `).join("");
   }
 
-  const clients = getClients();
+  const allClients = getClients();
+  const term = normalizeSearch($("#promoClientSearch").value);
+  const clients = term ? allClients.filter(c => normalizeSearch(c.name).includes(term)) : allClients;
   const cl = $("#promoClientList");
-  if (!clients.length){
+  if (!allClients.length){
     cl.innerHTML = `<div class="empty"><p>Creá un cliente en la pestaña "Clientes" para empezar a cobrar.</p></div>`;
+  } else if (!clients.length){
+    cl.innerHTML = `<div class="empty"><p>No hay clientes que coincidan con "${escapeHtml($("#promoClientSearch").value.trim())}".</p></div>`;
   } else {
     const cyc = currentCycle();
     cl.innerHTML = clients.map(c => {
@@ -1790,6 +1798,7 @@ $("#createUserBtn").addEventListener("click", async () => {
   }
 });
 
+$("#promoClientSearch").addEventListener("input", renderPromosView);
 $("#newPromoBtn").addEventListener("click", openNewPromoSheet);
 $("#fabBtn").addEventListener("click", () => { if (currentView === "promos") openNewPromoSheet(); });
 
